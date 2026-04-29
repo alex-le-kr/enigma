@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enigma-Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="languages/manifest.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>ENIGMA</h1>
+  <span data-i18n="header-subtitle">Verschlüsselungsmaschine — Simulator</span>
+  <div id="lang-btn-wrapper" class="lang-btn-wrapper">
+    <button id="lang-btn" class="lang-btn" title="Language / Sprache">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div class="main-tabs">
+  <button class="tab-btn active" data-tab="tab-settings" data-i18n="tab-settings">⚙ Einstellungen</button>
+  <button class="tab-btn" data-tab="tab-encode" data-i18n="tab-encode">✉ Verschlüsseln</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ SETTINGS TAB -->
+<div id="tab-settings" class="tab-panel active">
+
+  <div class="card">
+    <h2 data-i18n="card-model">Maschinenmodell</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-model">▼ Hilfe</button>
+    <div class="edu-content" id="help-model">
+      <h3 data-i18n="help-model-h3-1">Enigma I (Wehrmacht / Luftwaffe)</h3>
+      <p data-i18n="help-model-p-1">Die Standardversion mit drei Walzen (aus I–V) und einer Umkehrwalze (A, B oder C). Wurde von der deutschen Wehrmacht und Luftwaffe eingesetzt.</p>
+      <h3 data-i18n="help-model-h3-2">Enigma M4 (Kriegsmarine)</h3>
+      <p data-i18n="help-model-p-2">Die Marineversion erweitert die Maschine um eine vierte, nicht-rotierende Walze (Beta oder Gamma). Sie erfordert spezielle dünne Umkehrwalzen (B-dünn, C-dünn) und bietet einen erheblich größeren Schlüsselraum.</p>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-model">Modell</label>
+      <select id="model-select">
+        <option value="Enigma I">Enigma I (Wehrmacht / Luftwaffe)</option>
+        <option value="M4">Enigma M4 (Kriegsmarine)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-rotors">Walzen</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-rotors">▼ Hilfe</button>
+    <div class="edu-content" id="help-rotors">
+      <p data-i18n="help-rotors-p">Jede Walze enthält eine festverdrahtete Buchstaben-Umsetzung. Bei jedem Tastendruck dreht sich die rechte Walze um eine Position weiter — ähnlich einem Kilometerzähler. Dadurch ändert sich die Verschlüsselung mit jedem Buchstaben.</p>
+      <ul>
+        <li data-i18n-html="help-rotors-li-1"><strong>Walze I–V:</strong> Standardwalzen der Wehrmacht/Luftwaffe</li>
+        <li data-i18n-html="help-rotors-li-2"><strong>Beta / Gamma:</strong> Zusatzwalzen der Kriegsmarine M4 (drehen sich nicht)</li>
+        <li data-i18n-html="help-rotors-li-3"><strong>Ringstellung:</strong> Versetzt die innere Verdrahtung relativ zur Außenbeschriftung (A = keine Versetzung)</li>
+        <li data-i18n-html="help-rotors-li-4"><strong>Grundstellung:</strong> Startposition der Walze zu Beginn einer Nachricht — beide Teilnehmer müssen dieselbe Grundstellung verwenden</li>
+      </ul>
+    </div>
+    <div id="rotor-slots" class="rotor-slots"></div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-reflector">Umkehrwalze (Reflektor)</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-reflector">▼ Hilfe</button>
+    <div class="edu-content" id="help-reflector">
+      <p data-i18n-html="help-reflector-p">Am linken Ende des Walzensatzes befindet sich die Umkehrwalze. Sie leitet das Signal zurück durch die Walzen — in umgekehrter Reihenfolge. Dies macht die Enigma <em>symmetrisch</em>: Ein Buchstabe, der mit denselben Einstellungen zweimal verschlüsselt wird, ergibt wieder den Originaltext.</p>
+      <div class="highlight-box" data-i18n="help-reflector-highlight">
+        Klartext → Steckerbrett → Walzen (R→L) → Reflektor → Walzen (L→R) → Steckerbrett → Geheimtext
+      </div>
+      <p style="margin-top:0.5rem;" data-i18n="help-reflector-p2">Für Enigma I stehen die Umkehrwalzen A, B und C zur Verfügung. Die M4 verwendet die dünneren Varianten B-dünn und C-dünn.</p>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-reflector">Umkehrwalze</label>
+      <select id="reflector-select"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-plugboard">Steckerbrett</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-plugboard">▼ Hilfe</button>
+    <div class="edu-content" id="help-plugboard">
+      <p data-i18n-html="help-plugboard-p">Das Steckerbrett vertauscht bis zu 13 Buchstabenpaare vor und nach der Walzenpassage. Zum Beispiel tauscht das Paar <code>AB</code> alle A mit B und alle B mit A aus — und zwar zusätzlich zur Walzenverschlüsselung.</p>
+      <ul>
+        <li data-i18n-html="help-plugboard-li-1">Paare als Großbuchstaben eingeben, durch Leerzeichen getrennt: <code>AB CD EF</code></li>
+        <li data-i18n="help-plugboard-li-2">Maximal 13 Paare erlaubt</li>
+        <li data-i18n="help-plugboard-li-3">Kein Buchstabe darf in mehreren Paaren vorkommen</li>
+        <li data-i18n="help-plugboard-li-4">Kein Steckerbrett = leeres Feld lassen</li>
+      </ul>
+    </div>
+    <textarea id="plugboard-input" data-i18n-placeholder="plugboard-placeholder" placeholder="z.B. AB CD EF GH IJ KL MN"></textarea>
+    <div id="plug-error" class="error-msg"></div>
+  </div>
+
+  <div class="button-row">
+    <button class="btn-primary" id="apply-btn" data-i18n="btn-apply">✓ Einstellungen übernehmen</button>
+  </div>
+
+  <div class="card codebook-area" style="margin-top:1.5rem;">
+    <h2 data-i18n="card-codebook">Schlüsselblatt — Export / Import</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-codebook">▼ Hilfe</button>
+    <div class="edu-content" id="help-codebook">
+      <p data-i18n="help-codebook-p">Das Schlüsselblatt enthält alle Einstellungen in einem kompakten Format — analog zum historischen Tagesschlüssel, den Enigma-Funker täglich aus einer Schlüsseltafel entnehmen mussten.</p>
+      <ol style="padding-left:1.2rem; line-height:1.7;">
+        <li data-i18n-html="help-codebook-li-1">Einstellungen festlegen und <strong>„Einstellungen übernehmen"</strong> klicken.</li>
+        <li data-i18n-html="help-codebook-li-2"><strong>„Exportieren &amp; Kopieren"</strong> klicken — der Schlüsseltext wird in die Zwischenablage kopiert.</li>
+        <li data-i18n="help-codebook-li-3">Schlüsseltext an den anderen Teilnehmer senden (E-Mail, Chat o.ä.).</li>
+        <li data-i18n-html="help-codebook-li-4">Der andere Teilnehmer fügt den Text hier ein und klickt <strong>„Importieren &amp; Übernehmen"</strong>.</li>
+        <li data-i18n-html="help-codebook-li-5">Beide Teilnehmer wechseln zum Tab <strong>„Verschlüsseln"</strong> und beginnen mit der Nachricht.</li>
+      </ol>
+    </div>
+    <p style="font-size:0.82rem; color: var(--muted); margin-bottom:0.75rem;" data-i18n="codebook-desc">
+      Exportieren Sie die aktuellen Einstellungen und senden Sie den Text an den anderen Teilnehmer. Dieser fügt den Text ein und klickt auf „Importieren".
+    </p>
+    <textarea id="codebook-area" data-i18n-placeholder="codebook-placeholder" placeholder="Schlüssel hier einfügen oder exportieren…"></textarea>
+    <div class="button-row">
+      <button class="btn-secondary" id="export-btn" data-i18n-html="btn-export">📋 Exportieren &amp; Kopieren</button>
+      <button class="btn-green" id="import-btn" data-i18n-html="btn-import">⬇ Importieren &amp; Übernehmen</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ ENCODE TAB -->
+<div id="tab-encode" class="tab-panel">
+
+  <div class="card">
+    <h2>
+      <span data-i18n="card-state">Zustand der Maschine</span>
+      <span id="status-badge" class="status-badge inactive" data-i18n="status-not-configured">Nicht konfiguriert</span>
+      <span id="model-badge" class="model-badge" style="display:none"></span>
+    </h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-state">▼ Hilfe</button>
+    <div class="edu-content" id="help-state">
+      <p data-i18n-html="help-state-p">Die Walzenpositionen ändern sich mit jedem verschlüsselten Buchstaben. Damit eine Nachricht korrekt entschlüsselt werden kann, müssen beide Teilnehmer mit <strong>denselben Startpositionen</strong> beginnen — diese werden zusammen mit den übrigen Einstellungen im Schlüsselblatt festgehalten.</p>
+      <ul>
+        <li data-i18n-html="help-state-li-1"><strong>Startposition zurücksetzen:</strong> Setzt die Walzen auf die konfigurierten Grundstellungen zurück und löscht die Eingabe — bereit für eine neue Nachricht.</li>
+        <li data-i18n-html="help-state-li-2"><strong>Eingabe löschen:</strong> Wie „Zurücksetzen", aber ohne neue Konfiguration zu laden.</li>
+      </ul>
+    </div>
+
+    <div id="position-display" class="position-display">
+      <span style="color:var(--muted); font-size:0.85rem;" data-i18n="status-not-configured">Noch keine Einstellungen gesetzt.</span>
+    </div>
+
+    <div class="button-row">
+      <button class="btn-secondary" id="reset-rotors-btn" data-i18n="btn-reset">↺ Startposition zurücksetzen</button>
+      <button class="btn-secondary" id="clear-btn" data-i18n="btn-clear">✕ Eingabe löschen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-lampboard">Lampenfeld</h2>
+    <div class="lampboard">
+      <div class="lamp-row">
+        <div class="lamp" id="lamp-Q">Q</div><div class="lamp" id="lamp-W">W</div><div class="lamp" id="lamp-E">E</div><div class="lamp" id="lamp-R">R</div><div class="lamp" id="lamp-T">T</div><div class="lamp" id="lamp-Z">Z</div><div class="lamp" id="lamp-U">U</div><div class="lamp" id="lamp-I">I</div><div class="lamp" id="lamp-O">O</div>
+      </div>
+      <div class="lamp-row">
+        <div class="lamp" id="lamp-A">A</div><div class="lamp" id="lamp-S">S</div><div class="lamp" id="lamp-D">D</div><div class="lamp" id="lamp-F">F</div><div class="lamp" id="lamp-G">G</div><div class="lamp" id="lamp-H">H</div><div class="lamp" id="lamp-J">J</div><div class="lamp" id="lamp-K">K</div>
+      </div>
+      <div class="lamp-row">
+        <div class="lamp" id="lamp-P">P</div><div class="lamp" id="lamp-Y">Y</div><div class="lamp" id="lamp-X">X</div><div class="lamp" id="lamp-C">C</div><div class="lamp" id="lamp-V">V</div><div class="lamp" id="lamp-B">B</div><div class="lamp" id="lamp-N">N</div><div class="lamp" id="lamp-M">M</div><div class="lamp" id="lamp-L">L</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-message">Nachricht</h2>
+    <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-message">▼ Hilfe</button>
+    <div class="edu-content" id="help-message">
+      <h3 data-i18n="help-message-h3-1">Symmetrie</h3>
+      <p data-i18n="help-message-p-1">Die Enigma ist symmetrisch: Wer denselben Geheimtext mit identischen Einstellungen und gleicher Startposition eingibt, erhält automatisch den Klartext zurück. Es gibt keine separate „Entschlüsseln"-Funktion — es ist dieselbe Operation.</p>
+      <h3 data-i18n="help-message-h3-2">Doppelschritt-Anomalie</h3>
+      <p data-i18n="help-message-p-2">Durch einen mechanischen Sonderfall dreht sich die mittlere Walze manchmal zweimal hintereinander: einmal wenn sie selbst an ihrer Kerbe steht, und einmal durch die normale Mitnahme von der rechten Walze. Dieses historisch korrekte Verhalten ist in diesem Simulator implementiert.</p>
+      <h3 data-i18n="help-message-h3-3">5-Buchstaben-Gruppen</h3>
+      <p data-i18n-html="help-message-p-3">Nachrichten werden automatisch in Blöcke von je fünf Buchstaben aufgeteilt, z.B. <code>WETTERLAGEOST</code> → <code>WETTE RLAGEO ST</code>. Dies entspricht dem historischen Funkerstandard: Enigma-Operatoren übermittelten verschlüsselte Texte grundsätzlich in 5er-Gruppen, da die Maschine keine Leertaste besaß und Wortgrenzen keine Rolle spielten. Die Gruppierung hatte zudem einen Sicherheitseffekt — kurze Wörter wie „ICH" oder „DER" waren so nicht mehr als solche erkennbar und erschwerten dem Angreifer die Analyse.</p>
+      <h3 data-i18n="help-message-h3-4">Historische Bedeutung</h3>
+      <p data-i18n="help-message-p-4">Die Entschlüsselung der Enigma durch polnische Mathematiker und später durch Alan Turing und sein Team in Bletchley Park (Operation Ultra) gilt als einer der bedeutendsten Beiträge zum Verlauf des Zweiten Weltkriegs.</p>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;" data-i18n="message-desc">
+      Geben Sie den Klartext oder Geheimtext ein (nur A–Z, Leerzeichen werden ignoriert). Die Enigma ist symmetrisch — dieselbe Operation ver- und entschlüsselt.
+    </p>
+    <div class="encode-area">
+      <div>
+        <div class="field-label" data-i18n="label-input">Eingabe</div>
+        <textarea id="input-text" data-i18n-placeholder="input-placeholder" placeholder="Text hier eingeben…" spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="output-wrapper">
+        <div class="field-label" data-i18n="label-output">Ausgabe</div>
+        <textarea id="output-text" readonly data-i18n-placeholder="output-placeholder" placeholder="Ergebnis erscheint hier…" spellcheck="false"></textarea>
+        <button class="copy-btn" id="copy-btn" data-i18n-title="copy-tooltip" title="Ausgabe kopieren">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="enigma.js"></script>
+<script src="ui.js"></script>
+<script src="i18n.js"></script>
+</body>
+</html>
