@@ -10,24 +10,45 @@
   const recvPanel     = document.getElementById('funk-recv-panel');
   const funkBanner    = document.getElementById('funk-banner');
 
-  // Send
-  const plaintext     = document.getElementById('funk-plaintext');
-  const charCount     = document.getElementById('funk-charcount');
+  // Send — key selection
   const grundInputs   = [0,1,2].map(i => document.getElementById(`funk-grund-${i}`));
   const spruchInputs  = [0,1,2].map(i => document.getElementById(`funk-spruch-${i}`));
   const kennInputs    = [0,1,2].map(i => document.getElementById(`funk-kenn-${i}`));
+  const fillInputs    = [0,1].map(i => document.getElementById(`funk-fill-${i}`));
   const randGrundBtn  = document.getElementById('funk-rand-grund');
   const randSpruchBtn = document.getElementById('funk-rand-spruch');
+  const randFillBtn   = document.getElementById('funk-rand-fill');
   const indicatorRow  = document.getElementById('funk-indicator-row');
   const indicatorVal  = document.getElementById('funk-indicator-value');
   const kennRow       = document.getElementById('funk-kenn-row');
   const kennVal       = document.getElementById('funk-kenn-value');
-  const timeInput     = document.getElementById('funk-time');
-  const generateBtn   = document.getElementById('funk-generate-btn');
+  const charCount     = document.getElementById('funk-charcount');
   const sendError     = document.getElementById('funk-send-error');
-  const resultWrap    = document.getElementById('funk-result-wrap');
-  const resultText    = document.getElementById('funk-result-text');
-  const copyResultBtn = document.getElementById('funk-copy-result');
+  const confirmBtn    = document.getElementById('funk-confirm-btn');
+  const resetSendBtn  = document.getElementById('funk-reset-send-btn');
+
+  // Send — plain paper
+  const plainPaperContent = document.getElementById('funk-plain-paper-content');
+  const gotoPrepBtn       = document.getElementById('funk-goto-prep');
+
+  // Send — machine / lamp (independent)
+  const machineCard       = document.getElementById('funk-machine-card');
+  const lampCard          = document.getElementById('funk-lamp-card');
+  const funkPositionDisp  = document.getElementById('funk-position-display');
+  const funkModelBadge    = document.getElementById('funk-model-badge');
+  const typingCard        = document.getElementById('funk-typing-card');
+  const typingZone        = document.getElementById('funk-typing-zone');
+  const typingContent     = document.getElementById('funk-typing-content');
+  const outputCard        = document.getElementById('funk-output-card');
+  const spruchkopfLine    = document.getElementById('funk-spruchkopf-line');
+  const cipherPaperText   = document.getElementById('funk-cipher-paper-text');
+  const copyResultBtn     = document.getElementById('funk-copy-result');
+
+  // Cards to lock after confirm
+  const cardGrund   = document.getElementById('funk-card-grund');
+  const cardSpruch  = document.getElementById('funk-card-spruch');
+  const cardKenn    = document.getElementById('funk-card-kenn');
+  const cardConfirm = document.getElementById('funk-card-confirm');
 
   // Receive
   const recvHeader    = document.getElementById('funk-recv-header');
@@ -50,6 +71,12 @@
   const decryptResult = document.getElementById('funk-decrypt-result');
   const plainTextOut  = document.getElementById('funk-plain-text');
   const copyPlainBtn  = document.getElementById('funk-copy-plain');
+
+  // ── Independent send machine state ────────────────────────────────────────
+  let funkEnigma   = null;   // independent machine for send panel
+  let cipherRawOut = '';     // accumulated ciphertext letters
+  let lampTimer    = null;
+  let sendLocked   = false;  // true after Schlüssel bestätigen
 
   // ── Banner ─────────────────────────────────────────────────────────────────
   function updateFunkBanner() {
@@ -77,6 +104,53 @@
     sendPanel.style.display = 'none';
   });
 
+  // ── Navigate to Textvorbereitung ──────────────────────────────────────────
+  if (gotoPrepBtn) {
+    gotoPrepBtn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const btn = document.querySelector('[data-tab="tab-textvorbereitung"]');
+      if (btn) btn.classList.add('active');
+      const panel = document.getElementById('tab-textvorbereitung');
+      if (panel) panel.classList.add('active');
+    });
+  }
+
+  // ── Populate plain paper when text is transferred from Textvorbereitung ───
+  function populatePlainPaper(text) {
+    if (!text) return;
+    const grouped = text.match(/.{1,5}/g)?.join(' ') ?? '';
+    const n = text.length;
+    const label = (window._i18n && window._i18n('funk-charcount')) || '{n} Buchstaben';
+    charCount.textContent = label.replace('{n}', n);
+
+    plainPaperContent.classList.remove('funk-paper-empty-hint');
+    plainPaperContent.innerHTML = '';
+    const pre = document.createElement('pre');
+    pre.className = 'funk-paper-text';
+    pre.textContent = grouped;
+    plainPaperContent.appendChild(pre);
+
+    // Store raw for use during encryption
+    sendPanel.dataset.plaintext = text;
+
+    // Reset send state if previously locked
+    if (sendLocked) resetSendState();
+  }
+
+  // Called from ui.js when "→ An Funkspruch übergeben" is clicked
+  window.funkReceivePlaintext = function(text) {
+    // Switch to Funkspruch tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const btn = document.querySelector('[data-tab="tab-funkspruch"]');
+    if (btn) btn.classList.add('active');
+    const panel = document.getElementById('tab-funkspruch');
+    if (panel) panel.classList.add('active');
+    if (window.funkUpdateBanner) window.funkUpdateBanner();
+    populatePlainPaper(text);
+  };
+
   // ── Letter inputs: uppercase, auto-advance ─────────────────────────────────
   function wireLetterInputs(inputs) {
     inputs.forEach((inp, i) => {
@@ -88,12 +162,24 @@
       inp.addEventListener('keydown', e => {
         if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i - 1].focus();
       });
+      inp.addEventListener('paste', e => {
+        e.preventDefault();
+        const letters = (e.clipboardData.getData('text') || '')
+          .replace(/[^A-Za-z]/g, '').toUpperCase();
+        inputs.forEach((target, j) => {
+          if (letters[j - i] !== undefined) target.value = letters[j - i];
+        });
+        const filled = Math.min(i + letters.length, inputs.length) - 1;
+        inputs[filled].focus();
+        onSendInputChange();
+      });
     });
   }
 
   wireLetterInputs(grundInputs);
   wireLetterInputs(spruchInputs);
   wireLetterInputs(kennInputs);
+  wireLetterInputs(fillInputs);
 
   // ── Randomise buttons ──────────────────────────────────────────────────────
   randGrundBtn.addEventListener('click', () => {
@@ -106,30 +192,25 @@
     onSendInputChange();
   });
 
-  // ── Char count on plaintext ────────────────────────────────────────────────
-  plaintext.addEventListener('input', () => {
-    const raw = plaintext.value.toUpperCase().replace(/[^A-Z]/g, '');
-    const n = raw.length;
-    const label = (window._i18n && window._i18n('funk-charcount')) || '{n} Buchstaben';
-    charCount.textContent = n > 0 ? label.replace('{n}', n) : '';
+  randFillBtn.addEventListener('click', () => {
+    fillInputs.forEach(inp => { inp.value = RL(); });
+    onSendInputChange();
   });
 
   // ── Live indicator: encrypt Spruchschlüssel at Grundstellung ──────────────
   function onSendInputChange() {
+    if (sendLocked) return;
+
     const grund  = grundInputs.map(i => i.value).join('');
     const spruch = spruchInputs.map(i => i.value).join('');
 
     if (grund.length === 3 && spruch.length === 3 && /^[A-Z]{3}$/.test(grund) && /^[A-Z]{3}$/.test(spruch)) {
       if (!window.currentConfig) { indicatorRow.style.display = 'none'; return; }
       try {
-        const cfg = Object.assign({}, window.currentConfig, {
-          startPositions: [...(window.currentConfig.startPositions.slice(0, -3)), ...grund.split('')],
-        });
-        // For M4 the start positions array has 4 entries; Grundstellung replaces the last 3
         const positions = window.currentConfig.startPositions.slice();
         const offset = positions.length - 3;
         const tempCfg = Object.assign({}, window.currentConfig, {
-          startPositions: positions.map((p, i) => i >= offset ? grund[i - offset] : p),
+          startPositions: positions.map((p, idx) => idx >= offset ? grund[idx - offset] : p),
         });
         const machine = new Enigma(tempCfg);
         const indicator = spruch.split('').map(c => machine.encodeChar(c)).join('');
@@ -143,15 +224,15 @@
     }
 
     // Live Kenngruppe display
-    const kenn = kennInputs.map(i => i.value).join('');
-    if (kenn.length === 3 && /^[A-Z]{3}$/.test(kenn)) {
-      const permuted = permute(kenn);
-      const filler1  = RL();
-      const filler2  = RL();
-      kennVal.textContent = filler1 + filler2 + permuted;
+    const kenn    = kennInputs.map(i => i.value).join('');
+    const filler1 = fillInputs[0].value;
+    const filler2 = fillInputs[1].value;
+    if (kenn.length === 3 && /^[A-Z]{3}$/.test(kenn) && filler1 && filler2) {
+      const permuted  = permute(kenn);
+      const disguised = filler1 + filler2 + permuted;
+      kennVal.textContent = disguised;
       kennRow.style.display = '';
-      // Store for use by generate
-      kennRow.dataset.disguised = filler1 + filler2 + permuted;
+      kennRow.dataset.disguised = disguised;
     } else {
       kennRow.style.display = 'none';
       kennRow.dataset.disguised = '';
@@ -159,6 +240,7 @@
   }
 
   kennInputs.forEach(inp => inp.addEventListener('input', onSendInputChange));
+  fillInputs.forEach(inp => inp.addEventListener('input', onSendInputChange));
 
   function permute(three) {
     const arr = three.split('');
@@ -169,26 +251,17 @@
     return arr.join('');
   }
 
-  // ── Initialise time field ──────────────────────────────────────────────────
-  function initTime() {
-    const now = new Date();
-    const hh  = String(now.getHours()).padStart(2, '0');
-    const mm  = String(now.getMinutes()).padStart(2, '0');
-    timeInput.value = hh + mm;
-  }
-
-  // ── Generate Funkspruch ────────────────────────────────────────────────────
-  generateBtn.addEventListener('click', () => {
+  // ── Confirm: lock upper cards, init independent machine at Spruchschlüssel ─
+  confirmBtn.addEventListener('click', () => {
     sendError.textContent = '';
-    resultWrap.style.display = 'none';
 
     if (!window.currentConfig) {
       sendError.textContent = (window._i18n && window._i18n('alert-no-config')) || 'Please apply settings first.';
       return;
     }
 
-    const raw = plaintext.value.toUpperCase().replace(/[^A-Z]/g, '');
-    if (!raw) {
+    const plaintext = sendPanel.dataset.plaintext || '';
+    if (!plaintext) {
       sendError.textContent = (window._i18n && window._i18n('funk-error-no-text')) || 'Please enter a message.';
       return;
     }
@@ -209,10 +282,13 @@
       sendError.textContent = (window._i18n && window._i18n('funk-error-kenn')) || 'Please enter the 3-letter Kenngruppe from the key sheet.';
       return;
     }
+    const fill = fillInputs.map(i => i.value).join('');
+    if (!/^[A-Z]{2}$/.test(fill)) {
+      sendError.textContent = (window._i18n && window._i18n('funk-error-fill')) || 'Please enter 2 filler letters for the Kenngruppe.';
+      return;
+    }
 
-    const timeVal = timeInput.value.replace(/\D/g, '').padStart(4, '0').slice(0, 4);
-
-    // Encrypt Spruchschlüssel at Grundstellung
+    // Compute indicator (spruch encrypted at grund)
     const positions = window.currentConfig.startPositions.slice();
     const offset    = positions.length - 3;
     const grundCfg  = Object.assign({}, window.currentConfig, {
@@ -221,32 +297,179 @@
     const keyMachine = new Enigma(grundCfg);
     const indicator  = spruch.split('').map(c => keyMachine.encodeChar(c)).join('');
 
-    // Encrypt message at Spruchschlüssel
+    // Store header info for final assembly
+    const now = new Date();
+    const hh  = String(now.getHours()).padStart(2, '0');
+    const mm  = String(now.getMinutes()).padStart(2, '0');
+    const timeVal = hh + mm;
+    cardConfirm.dataset.timeVal  = timeVal;
+    cardConfirm.dataset.indicator = indicator;
+    cardConfirm.dataset.grund    = grund;
+    cardConfirm.dataset.kenn     = kennRow.dataset.disguised || (fill + permute(kenn));
+    cardConfirm.dataset.spruch   = spruch;
+
+    // Init independent machine at Spruchschlüssel
     const spruchPositions = positions.map((p, i) => i >= offset ? spruch[i - offset] : p);
     const msgCfg = Object.assign({}, window.currentConfig, { startPositions: spruchPositions });
-    const msgMachine = new Enigma(msgCfg);
-    const cipherRaw  = raw.split('').map(c => msgMachine.encodeChar(c)).join('');
-    const cipherGroups = toGroups(cipherRaw);
+    try {
+      funkEnigma = new Enigma(msgCfg);
+    } catch(e) {
+      sendError.textContent = e.message;
+      return;
+    }
 
-    // Build Kenngruppe group
-    const disguised = kennRow.dataset.disguised || (RL() + RL() + permute(kenn));
+    cipherRawOut = '';
+    sendLocked = true;
 
-    // Spruchkopf
-    const header = `${timeVal} ${raw.length} = ${grund.toLowerCase()} ${indicator.toLowerCase()} =`;
+    // Lock upper cards
+    [cardGrund, cardSpruch, cardKenn].forEach(c => c.classList.add('funk-locked'));
 
-    resultText.textContent = `${header}\n${disguised} ${cipherGroups}`;
-    resultWrap.style.display = '';
+    // Show machine state
+    funkModelBadge.textContent   = window.currentConfig.model;
+    funkModelBadge.style.display = '';
+    updateFunkPositionDisplay();
+    machineCard.style.display = '';
+    lampCard.style.display    = '';
+
+    // Show typing + output cards
+    typingCard.style.display  = '';
+    outputCard.style.display  = '';
+
+    // Spruchkopf line (without ciphertext count yet)
+    spruchkopfLine.textContent = `${timeVal} – = ${grund.toLowerCase()} ${indicator.toLowerCase()} =`;
+    cipherPaperText.textContent = '';
+
+    // Toggle confirm/reset buttons
+    confirmBtn.style.display    = 'none';
+    resetSendBtn.style.display  = '';
+
+    // Focus typing zone
+    typingZone.focus();
   });
+
+  // ── Reset send state ───────────────────────────────────────────────────────
+  resetSendBtn.addEventListener('click', resetSendState);
+
+  function resetSendState() {
+    sendLocked = false;
+    funkEnigma = null;
+    cipherRawOut = '';
+    [cardGrund, cardSpruch, cardKenn].forEach(c => c.classList.remove('funk-locked'));
+    machineCard.style.display = 'none';
+    lampCard.style.display    = 'none';
+    typingCard.style.display  = 'none';
+    outputCard.style.display  = 'none';
+    confirmBtn.style.display  = '';
+    resetSendBtn.style.display = 'none';
+    sendError.textContent = '';
+    clearFunkLamps();
+  }
+
+  // ── Independent position display ──────────────────────────────────────────
+  function updateFunkPositionDisplay() {
+    if (!funkEnigma || !window.currentConfig) return;
+    const positions = funkEnigma.getPositions();
+    funkPositionDisp.innerHTML = '';
+    positions.forEach((p, i) => {
+      const box = document.createElement('div');
+      box.className = 'pos-box';
+      const lbl = document.createElement('span');
+      lbl.className = 'pos-label';
+      const isM4Extra = window.currentConfig.model === 'M4' && i === 0;
+      lbl.textContent = isM4Extra
+        ? ((window._i18n && window._i18n('rotor-pos-extra')) || 'Extra')
+        : (((window._i18n && window._i18n('rotor-pos-label')) || 'R{n}').replace('{n}', i + 1));
+      box.appendChild(lbl);
+      const name = document.createElement('span');
+      name.className = 'pos-name';
+      name.textContent = window.currentConfig.rotors[i];
+      box.appendChild(name);
+      box.appendChild(document.createTextNode(p));
+      funkPositionDisp.appendChild(box);
+    });
+  }
+
+  // ── Independent lamp ──────────────────────────────────────────────────────
+  function lightFunkLamp(letter) {
+    document.querySelectorAll('[id^="funk-lamp-"].lit').forEach(el => el.classList.remove('lit'));
+    if (lampTimer) clearTimeout(lampTimer);
+    if (!letter) return;
+    const el = document.getElementById('funk-lamp-' + letter);
+    if (el) {
+      el.classList.add('lit');
+      lampTimer = setTimeout(() => el.classList.remove('lit'), 350);
+    }
+  }
+
+  function clearFunkLamps() {
+    if (lampTimer) clearTimeout(lampTimer);
+    document.querySelectorAll('[id^="funk-lamp-"].lit').forEach(el => el.classList.remove('lit'));
+  }
+
+  // ── Typing zone ────────────────────────────────────────────────────────────
+  typingZone.setAttribute('tabindex', '0');
+  typingZone.addEventListener('focus', () => typingZone.classList.add('focused'));
+  typingZone.addEventListener('blur',  () => {
+    typingZone.classList.remove('focused');
+    typingContent.textContent = (window._i18n && window._i18n('funk-typing-prompt')) || 'Buchstabe tippen (A–Z) …';
+    typingContent.classList.remove('funk-typing-lit');
+  });
+
+  typingZone.addEventListener('keydown', e => {
+    if (!sendLocked || !funkEnigma) return;
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      e.preventDefault();
+      const letter  = e.key.toUpperCase();
+      const cipher  = funkEnigma.encodeChar(letter);
+      cipherRawOut += cipher;
+
+      // Flash lamp
+      lightFunkLamp(cipher);
+
+      // Flash letter in typing zone
+      typingContent.textContent = cipher;
+      typingContent.classList.add('funk-typing-lit');
+      setTimeout(() => {
+        typingContent.textContent = (window._i18n && window._i18n('funk-typing-prompt')) || 'Buchstabe tippen (A–Z) …';
+        typingContent.classList.remove('funk-typing-lit');
+      }, 350);
+
+      // Update position display
+      updateFunkPositionDisplay();
+
+      // Update cipher paper
+      updateCipherPaper();
+    }
+  });
+
+  typingZone.addEventListener('click', () => typingZone.focus());
 
   function toGroups(text) {
     return text.match(/.{1,5}/g)?.join(' ') ?? '';
   }
 
-  copyResultBtn.addEventListener('click', () => copyText(resultText.textContent, copyResultBtn));
+  function updateCipherPaper() {
+    const disguised  = cardConfirm.dataset.kenn || '';
+    const groups     = toGroups(cipherRawOut);
+    const timeVal    = cardConfirm.dataset.timeVal || '0000';
+    const grund      = cardConfirm.dataset.grund  || '???';
+    const indicator  = cardConfirm.dataset.indicator || '???';
+
+    // Update spruchkopf with current char count
+    spruchkopfLine.textContent = `${timeVal} ${cipherRawOut.length} = ${grund.toLowerCase()} ${indicator.toLowerCase()} =`;
+
+    cipherPaperText.textContent = disguised + (groups ? ' ' + groups : '');
+  }
+
+  // ── Copy result ─────────────────────────────────────────────────────────────
+  copyResultBtn.addEventListener('click', () => {
+    const header = spruchkopfLine.textContent;
+    const body   = cipherPaperText.textContent;
+    copyText(header + '\n' + body, copyResultBtn);
+  });
 
   // ── RECEIVE ────────────────────────────────────────────────────────────────
 
-  // Parse Spruchkopf
   recvHeader.addEventListener('input', () => {
     headerError.textContent = '';
     recvParsed.style.display = 'none';
@@ -259,7 +482,7 @@
 
     const parsed = parseSpruchkopf(val);
     if (!parsed) {
-      headerError.textContent = (window._i18n && window._i18n('funk-error-header')) || 'Invalid header. Expected: HHMM LENGTH = GRUND IND =';
+      headerError.textContent = (window._i18n && window._i18n('funk-error-header')) || 'Invalid header. Expected: HHMM COUNT = GRUND IND =';
       return;
     }
 
@@ -273,13 +496,11 @@
   });
 
   function parseSpruchkopf(s) {
-    // Accepts: "2220 167 = qwe ewg =" or "2220 167 = QWE EWG ="
     const m = s.match(/^(\d{3,4})\s+(\d+)\s*=\s*([A-Za-z]{3})\s+([A-Za-z]{3})\s*=\s*$/);
     if (!m) return null;
     return { time: m[1], length: m[2], grund: m[3], indicator: m[4] };
   }
 
-  // Recover Spruchschlüssel
   recoverBtn.addEventListener('click', () => {
     recoverError.textContent = '';
     spruchkeyRow.style.display = 'none';
@@ -306,19 +527,16 @@
       const spruchKey  = indicator.split('').map(c => machine.encodeChar(c)).join('');
       spruchkeyVal.textContent = spruchKey;
       spruchkeyRow.style.display = '';
-      // Store for decrypt step
       spruchkeyRow.dataset.spruchkey = spruchKey;
     } catch(e) {
       recoverError.textContent = e.message;
     }
   });
 
-  // Kenngruppe check
   recvKenn.addEventListener('input', () => {
     kennCheckRow.style.display = 'none';
     const val = recvKenn.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
     if (val.length === 5) {
-      // Ignore first 2 filler letters, sort remaining 3
       const three  = val.slice(2);
       const sorted = three.split('').sort().join('');
       kennCheckVal.textContent = sorted;
@@ -326,7 +544,6 @@
     }
   });
 
-  // Decrypt
   decryptBtn.addEventListener('click', () => {
     decryptError.textContent = '';
     decryptResult.style.display = 'none';
@@ -374,8 +591,5 @@
       setTimeout(() => { btn.textContent = orig; }, 1500);
     }).catch(() => {});
   }
-
-  // ── Init ───────────────────────────────────────────────────────────────────
-  initTime();
 
 })();

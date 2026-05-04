@@ -14,7 +14,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.add('active');
     document.getElementById(target).classList.add('active');
     if (target === 'tab-encode')      updateUnconfiguredBanner();
-    if (target === 'tab-analyse')     { analyseUpdateBanner(); analyseTabFocus(); }
+    if (target === 'tab-lernen')      { analyseUpdateBanner(); analyseTabFocus(); }
     if (target === 'tab-funkspruch')  { if (window.funkUpdateBanner) window.funkUpdateBanner(); }
     if (target === 'tab-keygen')      { if (window.keygenSyncConfig) window.keygenSyncConfig(); }
   });
@@ -29,6 +29,7 @@ const ROTOR_NAMES_STANDARD = ['I', 'II', 'III', 'IV', 'V'];
 const ROTOR_NAMES_EXTRA    = ['Beta', 'Gamma'];
 const REFLECTORS_ENIGMA_I  = ['A', 'B', 'C'];
 const REFLECTORS_M4        = ['B-thin', 'C-thin'];
+const REFLECTOR_LABELS     = { 'B-thin': 'Bruno dünn', 'C-thin': 'Cäsar dünn' };
 
 function syncRotorOptions() {
   const selects = [...rotorSlotsContainer.querySelectorAll('[data-role="rotor-name"]')]
@@ -121,7 +122,7 @@ function rebuildRotorSlots(model) {
   refs.forEach((r, i) => {
     const opt = document.createElement('option');
     opt.value = r;
-    opt.textContent = r;
+    opt.textContent = REFLECTOR_LABELS[r] || r;
     if (i === 1) opt.selected = true;
     reflectorSelect.appendChild(opt);
   });
@@ -256,14 +257,34 @@ document.querySelectorAll('.plug-btn').forEach(btn => {
 });
 
 // ── Pending-changes indicator ──────────────────────────────────────────────
+let _configuredByUser = false;  // true only after an explicit Apply click
+
+function setStatusBadge(state) {
+  const map = {
+    unconfigured: ['status-not-configured', true],
+    restored:     ['status-restored',       false],
+    ready:        ['status-ready',          false],
+    pending:      ['status-pending',        false],
+    error:        ['status-error',          true],
+  };
+  const [key, inactive] = map[state] || map.unconfigured;
+  statusBadge.textContent = t(key) || key;
+  statusBadge.classList.toggle('inactive', inactive);
+  statusBadge.classList.toggle('status-pending', state === 'pending');
+}
+
 function markSettingsDirty() {
   if (currentEnigma) {
     document.getElementById('apply-btn').classList.add('pending');
+    setStatusBadge('pending');
   }
 }
 
 function clearSettingsDirty() {
   document.getElementById('apply-btn').classList.remove('pending');
+  if (currentEnigma) {
+    setStatusBadge(_configuredByUser ? 'ready' : 'restored');
+  }
 }
 
 // ── Collect settings ───────────────────────────────────────────────────────
@@ -325,7 +346,7 @@ let currentConfig = null;
 const statusBadge = document.getElementById('status-badge');
 const modelBadge  = document.getElementById('model-badge');
 
-function applySettings(config) {
+function applySettings(config, source) {
   const err = validatePlugboard(config.plugboard);
   if (err) {
     plugError.textContent = resolveError(err);
@@ -340,8 +361,8 @@ function applySettings(config) {
     window.currentEnigma = currentEnigma;
     window.currentConfig = currentConfig;
     updatePositionDisplay();
-    statusBadge.textContent = t('status-ready') || 'Ready';
-    statusBadge.classList.remove('inactive');
+    _configuredByUser = (source === 'user');
+    setStatusBadge(_configuredByUser ? 'ready' : 'restored');
     modelBadge.textContent  = config.model;
     modelBadge.style.display = '';
     document.getElementById('input-text').value  = '';
@@ -351,8 +372,7 @@ function applySettings(config) {
     try { localStorage.setItem('enigma-config', exportConfig(config)); } catch(e) {}
     return true;
   } catch (e) {
-    statusBadge.textContent = t('status-error') || 'Error';
-    statusBadge.classList.add('inactive');
+    setStatusBadge('error');
     showInlineError('settings-error', (t('alert-config-error') || 'Config error: ') + e.message);
     return false;
   }
@@ -360,7 +380,7 @@ function applySettings(config) {
 
 document.getElementById('apply-btn').addEventListener('click', () => {
   clearInlineError('settings-error');
-  const ok = applySettings(collectSettings());
+  const ok = applySettings(collectSettings(), 'user');
   if (ok) {
     clearSettingsDirty();
     const btn = document.getElementById('apply-btn');
@@ -374,7 +394,7 @@ document.getElementById('tab-settings').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
     e.preventDefault();
     clearInlineError('settings-error');
-    applySettings(collectSettings());
+    applySettings(collectSettings(), 'user');
   }
 });
 
@@ -556,7 +576,7 @@ document.getElementById('import-btn').addEventListener('click', () => {
       throw new Error(t('alert-bad-key-schema') || 'Missing required fields');
     }
     loadConfigIntoUI(config);
-    applySettings(config);
+    applySettings(config, 'user');
     clearSettingsDirty();
   } catch(e) {
     showInlineError('import-error', (t('alert-bad-key') || 'Invalid key: ') + e.message);
@@ -619,8 +639,8 @@ document.getElementById('randomize-btn').addEventListener('click', () => {
   const refOptions = [...reflectorSelect.options];
   reflectorSelect.value = refOptions[Math.floor(Math.random() * refOptions.length)].value;
 
-  // Random plugboard: 0–10 pairs (historical operators used ~10)
-  const numPairs = Math.floor(Math.random() * 11);
+  // Random plugboard: always 10 pairs (standard historical practice)
+  const numPairs = 10;
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   // Fisher-Yates shuffle
   for (let i = letters.length - 1; i > 0; i--) {
@@ -657,9 +677,11 @@ document.querySelectorAll('.edu-toggle').forEach(btn => {
   const btnNumX     = document.getElementById('prep-numx');
   const btnChCk     = document.getElementById('prep-chck');
   const btnAll      = document.getElementById('prep-all');
-  const btnSend     = document.getElementById('prep-send');
-  const collapseBtn = document.getElementById('prep-collapse-btn');
-  const prepBody    = document.getElementById('prep-body');
+  const btnUmlauts   = document.getElementById('prep-umlauts');
+  const btnSend      = document.getElementById('prep-send');
+  const btnPreview   = document.getElementById('prep-preview');
+  const previewOut   = document.getElementById('prep-preview-out');
+  const prepBody     = document.getElementById('prep-body');
 
   // Digit names — historically operators wrote each digit as its own word
   const DIGIT_WORDS = ['NULL','EINS','ZWEI','DREI','VIER','FUENF','SECHS','SIEBEN','ACHT','NEUN'];
@@ -695,7 +717,28 @@ document.querySelectorAll('.edu-toggle').forEach(btn => {
       .replace(/[Cc][Kk]/g, 'Q');
   }
 
+  function applyUmlauts(text) {
+    // Two-letter expansions must run before NFKD normalization
+    text = text
+      .replace(/Ä/g, 'AE').replace(/ä/g, 'ae')
+      .replace(/Ö/g, 'OE').replace(/ö/g, 'oe')
+      .replace(/Ü/g, 'UE').replace(/ü/g, 'ue')
+      .replace(/Å/g, 'AA').replace(/å/g, 'aa')
+      .replace(/Æ/g, 'AE').replace(/æ/g, 'ae')
+      .replace(/Ø/g, 'OE').replace(/ø/g, 'oe')
+      .replace(/Œ/g, 'OE').replace(/œ/g, 'oe')
+      .replace(/ß/g, 'ss')
+      // Characters NFKD cannot decompose — map explicitly
+      .replace(/Ł/g, 'L').replace(/ł/g, 'l')
+      .replace(/Ð/g, 'D').replace(/ð/g, 'd')
+      .replace(/Þ/g, 'TH').replace(/þ/g, 'th');
+    // Decompose remaining diacritics (é→e+´, ñ→n+˜ etc.) then strip combining marks
+    text = text.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+    return text;
+  }
+
   function applyAll(text) {
+    text = applyUmlauts(text);
     text = applyNumbersX(text);
     text = applyPunctuation(text);
     text = applyChCk(text);
@@ -714,30 +757,47 @@ document.querySelectorAll('.edu-toggle').forEach(btn => {
     prepInput.value = applyChCk(prepInput.value);
   });
 
+  btnUmlauts.addEventListener('click', () => {
+    prepInput.value = applyUmlauts(prepInput.value);
+  });
+
   btnAll.addEventListener('click', () => {
     prepInput.value = applyAll(prepInput.value);
+  });
+
+  prepInput.addEventListener('input', () => { previewOut.style.display = 'none'; });
+
+  btnPreview.addEventListener('click', () => {
+    const raw = prepInput.value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (!raw) { previewOut.style.display = 'none'; return; }
+    previewOut.textContent = raw.match(/.{1,5}/g).join(' ');
+    previewOut.style.display = '';
   });
 
   btnSend.addEventListener('click', () => {
     const raw = prepInput.value.toUpperCase().replace(/[^A-Z]/g, '');
     if (!raw) return;
+    // Switch to the Verschlüsseln tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const encodeBtn = document.querySelector('[data-tab="tab-encode"]');
+    if (encodeBtn) encodeBtn.classList.add('active');
+    const encodePanel = document.getElementById('tab-encode');
+    if (encodePanel) { encodePanel.classList.add('active'); updateUnconfiguredBanner(); }
     const inputEl = document.getElementById('input-text');
     inputEl.value = raw;
-    // Trigger encode by firing the input event
     inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-    // Scroll to the encode card
     inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  // Collapse / expand
-  collapseBtn.addEventListener('click', () => {
-    const isHidden = prepBody.style.display === 'none';
-    prepBody.style.display = isHidden ? '' : 'none';
-    collapseBtn.textContent = isHidden ? '▲' : '▼';
-    collapseBtn.title = isHidden
-      ? (t('prep-collapse-hide') || 'Hide')
-      : (t('prep-collapse-show') || 'Show');
-  });
+  const btnSendFunk = document.getElementById('prep-send-funk');
+  if (btnSendFunk) {
+    btnSendFunk.addEventListener('click', () => {
+      const raw = prepInput.value.toUpperCase().replace(/[^A-Z]/g, '');
+      if (!raw) return;
+      if (window.funkReceivePlaintext) window.funkReceivePlaintext(raw);
+    });
+  }
 })();
 
 // ── Codebook hint ─────────────────────────────────────────────────────────
@@ -755,8 +815,7 @@ window._onLangLoad = () => {
 };
 
 // ── Default state ──────────────────────────────────────────────────────────
-statusBadge.classList.add('inactive');
-statusBadge.textContent = 'Not configured';
+setStatusBadge('unconfigured');
 modelBadge.style.display = 'none';
 
 // ── Restore last session from localStorage ────────────────────────────────
@@ -767,7 +826,7 @@ modelBadge.style.display = 'none';
     const config = importConfig(saved);
     if (!config.rotors || !config.reflector || !config.model) return;
     loadConfigIntoUI(config);
-    applySettings(config);
+    applySettings(config, 'restore');
     clearSettingsDirty();
   } catch(e) {
     // Silently ignore corrupt saved state

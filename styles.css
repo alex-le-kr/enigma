@@ -226,6 +226,22 @@ header span {
   border-bottom-color: var(--accent);
 }
 
+.tab-btn-lernen {
+  margin-left: auto;
+  font-size: 0.8rem;
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  border-left: 1px solid var(--border);
+  opacity: 0.75;
+}
+
+.tab-btn-lernen.active, .tab-btn-lernen:hover {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  opacity: 1;
+}
+
 .tab-panel { display: none; padding: 2rem; max-width: 900px; margin: 0 auto; }
 .tab-panel.active { display: block; }
 
@@ -542,6 +558,20 @@ button:active {
 
 .prep-textarea { min-height: 72px; }
 
+.prep-preview-out {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.95rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.7;
+}
+
 .prep-btn-row {
   display: flex;
   flex-wrap: wrap;
@@ -637,6 +667,10 @@ button:active {
 
 .status-badge.inactive {
   background: var(--accent);
+}
+
+.status-badge.status-pending {
+  background: #b8860b;
 }
 
 /* Plugboard grid */
@@ -1466,6 +1500,11 @@ button:active {
   letter-spacing: 0.02em;
   line-height: 1.2;
 }
+.ks-month-line {
+  font-size: 1rem;
+  margin-top: 0.15rem;
+  letter-spacing: 0.05em;
+}
 
 .ks-copy-block {
   font-family: 'SpecialElite', monospace;
@@ -1556,6 +1595,105 @@ button:active {
   .plug-row, .lamp-row { gap: 0.3rem; }
   .plugboard-grid      { gap: 0.3rem; }
   .lampboard           { gap: 0.35rem; }
+}
+
+/* ── Funkspruch: plain paper (cream / parchment) ────────────────────────── */
+
+.funk-paper {
+  border-radius: 4px;
+  min-height: 56px;
+  padding: 0.85rem 1rem;
+}
+
+.funk-paper-plain {
+  background: #f5f0e8;
+  border: 1px solid #c8b89a;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+  color: #2a1c0a;
+  font-family: 'SpecialElite', 'Courier New', monospace;
+}
+
+/* ── Funkspruch: cipher paper (cool blue-white) ─────────────────────────── */
+
+.funk-paper-cipher {
+  background: #e8eef8;
+  border: 1px solid #8aa0c8;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+  color: #0f2040;
+  font-family: 'Courier New', monospace;
+}
+
+.funk-paper-text {
+  font-size: 0.9rem;
+  line-height: 1.85;
+  letter-spacing: 0.07em;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.funk-paper-cipher .funk-paper-text {
+  letter-spacing: 0.11em;
+  font-size: 0.93rem;
+}
+
+.funk-spruchkopf-line {
+  font-family: 'Courier New', monospace;
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
+  color: #1a3060;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #8aa0c8;
+  min-height: 1.2em;
+}
+
+.funk-paper-empty-hint {
+  color: var(--muted);
+  font-size: 0.83rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* ── Funkspruch: typing zone ────────────────────────────────────────────── */
+
+.funk-typing-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.8rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  cursor: text;
+  transition: border-color 0.15s;
+  user-select: none;
+}
+
+.funk-typing-zone:focus,
+.funk-typing-zone.focused { border-color: var(--accent2); outline: none; }
+
+.funk-typing-content {
+  color: var(--muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  transition: color 0.1s, font-size 0.1s;
+}
+
+.funk-typing-content.funk-typing-lit {
+  color: var(--accent2);
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+}
+
+/* ── Funkspruch: locked cards (after Schlüssel bestätigen) ───────────────── */
+
+.funk-step-card.funk-locked {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 /* ── Feldgrau theme ───────────────────────────────────────────────────────── */

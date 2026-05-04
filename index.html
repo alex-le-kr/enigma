@@ -36,9 +36,10 @@
 <div class="main-tabs">
   <button class="tab-btn" data-tab="tab-keygen" data-i18n="tab-keygen">📋︎ Schlüsselblatt</button>
   <button class="tab-btn active" data-tab="tab-settings" data-i18n="tab-settings">⚙︎ Einstellungen</button>
-  <button class="tab-btn" data-tab="tab-encode" data-i18n="tab-encode">✉︎ Verschlüsseln</button>
-  <button class="tab-btn" data-tab="tab-analyse" data-i18n="tab-analyse">🔬︎ Analyse</button>
+  <button class="tab-btn" data-tab="tab-textvorbereitung" data-i18n="tab-textvorbereitung">✏︎ Textvorbereitung</button>
+  <button class="tab-btn" data-tab="tab-encode" data-i18n="tab-encode" style="display:none">✉︎ Verschlüsseln</button>
   <button class="tab-btn" data-tab="tab-funkspruch" data-i18n="tab-funkspruch">📡︎ Funkspruch</button>
+  <button class="tab-btn tab-btn-lernen" data-tab="tab-lernen" data-i18n="tab-lernen">🔬︎ Wie funktioniert's?</button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════ SETTINGS TAB -->
@@ -160,31 +161,34 @@
 
 </div>
 
-<!-- ═══════════════════════════════════════════════════ ENCODE TAB -->
-<div id="tab-encode" class="tab-panel">
-  <div id="encode-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured">Noch keine Einstellungen übernommen — bitte zum Tab „Einstellungen" wechseln und „Übernehmen" klicken.</div>
-
-  <!-- Text Preparation panel -->
+<!-- ══════════════════════════════════════ TEXTVORBEREITUNG TAB -->
+<div id="tab-textvorbereitung" class="tab-panel">
   <div class="card prep-card" id="prep-card">
-    <div class="prep-header">
-      <h2 data-i18n="card-prep">Textvorbereitung</h2>
-      <button class="prep-collapse-btn" id="prep-collapse-btn" aria-expanded="true" data-i18n-title="prep-collapse-hide" title="Ausblenden">▲</button>
-    </div>
+    <h2 data-i18n="card-prep">Textvorbereitung</h2>
     <div id="prep-body">
       <p class="prep-desc" data-i18n="prep-desc">Historische Enigma-Operatoren bereiteten Nachrichten vor der Verschlüsselung auf. Alle Schritte sind optional.</p>
-      <p class="prep-noun-hint" data-i18n-html="prep-noun-hint">Eigennamen manuell einschließen: <code>XBERLINX</code>, <code>XHITLERX</code></p>
-      <textarea id="prep-input" class="prep-textarea" spellcheck="false" autocomplete="off" rows="3" data-i18n-placeholder="prep-placeholder" placeholder="Rohtext hier eingeben…"></textarea>
+      <p class="prep-noun-hint" data-i18n-html="prep-noun-hint">Eigennamen manuell einschließen: <code>XBERLINX</code>, <code>XSCHMIDTX</code></p>
+      <textarea id="prep-input" class="prep-textarea" spellcheck="false" autocomplete="off" rows="5" data-i18n-placeholder="prep-placeholder" placeholder="Rohtext hier eingeben…"></textarea>
       <div class="prep-btn-row">
         <button class="btn-secondary prep-btn" id="prep-punct"   data-i18n="btn-prep-punct">Satzzeichen → X</button>
         <button class="btn-secondary prep-btn" id="prep-numx"    data-i18n="btn-prep-numx">Zahlen ziffernweise + X</button>
         <button class="btn-secondary prep-btn" id="prep-chck"    data-i18n="btn-prep-chck">CH / CK → Q</button>
+        <button class="btn-secondary prep-btn" id="prep-umlauts" data-i18n="btn-prep-umlauts">Ä → AE, Ö → OE …</button>
         <button class="btn-secondary prep-btn" id="prep-all"     data-i18n="btn-prep-all">Alle anwenden</button>
       </div>
       <div class="button-row" style="margin-top:0.5rem;">
+        <button class="btn-secondary" id="prep-preview" data-i18n="btn-prep-preview">👁 Vorschau</button>
         <button class="btn-green" id="prep-send" data-i18n="btn-prep-send">→ An Verschlüsselung übergeben</button>
+        <button class="btn-green" id="prep-send-funk" data-i18n="btn-prep-send-funk">📡︎ → An Funkspruch übergeben</button>
       </div>
+      <pre id="prep-preview-out" class="prep-preview-out" style="display:none;"></pre>
     </div>
   </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ ENCODE TAB -->
+<div id="tab-encode" class="tab-panel">
+  <div id="encode-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured">Noch keine Einstellungen übernommen — bitte zum Tab „Einstellungen" wechseln und „Übernehmen" klicken.</div>
 
   <div class="card">
     <h2>
@@ -262,8 +266,8 @@
 
 </div>
 
-<!-- ═══════════════════════════════════════════════════ ANALYSE TAB -->
-<div id="tab-analyse" class="tab-panel">
+<!-- ═══════════════════════════════════════════════════ LERNEN TAB -->
+<div id="tab-lernen" class="tab-panel">
   <div id="analyse-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured">Noch keine Einstellungen übernommen.</div>
 
   <!-- Mode toggle + input -->
@@ -438,16 +442,21 @@
   <!-- ── SEND PANEL ── -->
   <div id="funk-send-panel">
 
-    <!-- Step 1: Text -->
+    <!-- Step 1: Plain text paper -->
     <div class="card funk-step-card">
       <div class="funk-step-label"><span class="funk-step-num">1</span><span data-i18n="funk-step1-title">Nachrichtentext</span></div>
-      <p class="funk-step-desc" data-i18n="funk-step1-desc">Geben Sie den vorbereiteten Klartext ein (nur A–Z). Sie können den Text aus dem Tab „Verschlüsseln → Textvorbereitung" übernehmen oder direkt hier eingeben.</p>
-      <textarea id="funk-plaintext" class="funk-textarea" rows="4" spellcheck="false" autocomplete="off" data-i18n-placeholder="funk-plaintext-placeholder" placeholder="Vorbereiteten Klartext hier eingeben…"></textarea>
+      <p class="funk-step-desc" data-i18n="funk-step1-desc">Vorbereiteten Text aus dem Tab „Textvorbereitung" übernehmen.</p>
+      <div id="funk-plain-paper" class="funk-paper funk-paper-plain">
+        <div id="funk-plain-paper-content" class="funk-paper-empty-hint">
+          <span data-i18n="funk-paper-empty">Noch kein Text übergeben — bitte zum Tab „Textvorbereitung" wechseln.</span>
+          <button class="btn-secondary" id="funk-goto-prep" style="font-size:0.8rem; padding:0.3rem 0.75rem;" data-i18n="funk-goto-prep">← Zur Textvorbereitung</button>
+        </div>
+      </div>
       <div class="funk-field-hint" id="funk-charcount"></div>
     </div>
 
     <!-- Step 2: Grundstellung -->
-    <div class="card funk-step-card">
+    <div class="card funk-step-card" id="funk-card-grund">
       <div class="funk-step-label"><span class="funk-step-num">2</span><span data-i18n="funk-step2-title">Grundstellung</span></div>
       <p class="funk-step-desc" data-i18n="funk-step2-desc">Wählen Sie eine zufällige 3-Buchstaben-Startposition (Grundstellung). Diese wird im Spruchkopf offen übertragen — sie ist der Ausgangspunkt für die Verschlüsselung des Spruchschlüssels.</p>
       <div class="funk-letter-row">
@@ -459,7 +468,7 @@
     </div>
 
     <!-- Step 3: Spruchschlüssel -->
-    <div class="card funk-step-card">
+    <div class="card funk-step-card" id="funk-card-spruch">
       <div class="funk-step-label"><span class="funk-step-num">3</span><span data-i18n="funk-step3-title">Spruchschlüssel</span></div>
       <p class="funk-step-desc" data-i18n="funk-step3-desc">Wählen Sie einen zufälligen 3-Buchstaben-Spruchschlüssel. Die Maschine wird auf die Grundstellung gestellt und verschlüsselt diese drei Buchstaben — der Indikator ist das Ergebnis.</p>
       <div class="funk-letter-row">
@@ -475,10 +484,15 @@
     </div>
 
     <!-- Step 4: Kenngruppe -->
-    <div class="card funk-step-card">
+    <div class="card funk-step-card" id="funk-card-kenn">
       <div class="funk-step-label"><span class="funk-step-num">4</span><span data-i18n="funk-step4-title">Kenngruppe</span></div>
-      <p class="funk-step-desc" data-i18n="funk-step4-desc">Schlagen Sie die Kenngruppe für heute im Schlüsselblatt nach und geben Sie die 3 Buchstaben ein. Der Simulator permutiert sie und fügt zwei zufällige Füllbuchstaben hinzu.</p>
+      <p class="funk-step-desc" data-i18n="funk-step4-desc">Schlagen Sie die Kenngruppe für heute im Schlüsselblatt nach und geben Sie die 3 Buchstaben ein. Der Simulator permutiert sie und stellt die zwei Füllbuchstaben voran.</p>
       <div class="funk-letter-row">
+        <input type="text" class="funk-letter-input" id="funk-fill-0" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-fill-1" maxlength="1" autocomplete="off" spellcheck="false">
+        <button class="btn-secondary funk-rand-btn" id="funk-rand-fill" data-i18n-title="funk-rand-fill-title" title="Zufällig">🎲︎</button>
+      </div>
+      <div class="funk-letter-row" style="margin-top:0.4rem;">
         <input type="text" class="funk-letter-input" id="funk-kenn-0" maxlength="1" autocomplete="off" spellcheck="false">
         <input type="text" class="funk-letter-input" id="funk-kenn-1" maxlength="1" autocomplete="off" spellcheck="false">
         <input type="text" class="funk-letter-input" id="funk-kenn-2" maxlength="1" autocomplete="off" spellcheck="false">
@@ -489,24 +503,62 @@
       </div>
     </div>
 
-    <!-- Step 5: Result -->
-    <div class="card funk-step-card">
-      <div class="funk-step-label"><span class="funk-step-num">5</span><span data-i18n="funk-step5-title">Funkspruch erzeugen</span></div>
-      <p class="funk-step-desc" data-i18n="funk-step5-desc">Klicken Sie auf „Erzeugen" — der vollständige Funkspruch mit Spruchkopf, Kenngruppe und Geheimtext wird angezeigt.</p>
-      <div class="funk-time-row">
-        <label class="funk-time-label" data-i18n="funk-time-label">Uhrzeit</label>
-        <input type="text" id="funk-time" class="funk-time-input" maxlength="4" autocomplete="off" placeholder="HHMM">
+    <!-- Step 5: Confirm + lock -->
+    <div class="card funk-step-card" id="funk-card-confirm">
+      <div class="funk-step-label"><span class="funk-step-num">5</span><span data-i18n="funk-step5-title">Schlüssel bestätigen</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step5-desc">Schritte 2–4 prüfen und Maschine auf den Spruchschlüssel einstellen. Nach Bestätigung werden die Schlüsselfelder gesperrt und die Eingabe beginnt.</p>
+      <div id="funk-send-error" class="error-msg" style="margin-top:0.4rem; margin-bottom:0.4rem;"></div>
+      <div class="button-row">
+        <button class="btn-primary" id="funk-confirm-btn" data-i18n="funk-btn-confirm">🔐 Schlüssel bestätigen &amp; Maschine einrichten</button>
+        <button class="btn-secondary" id="funk-reset-send-btn" data-i18n="funk-btn-reset-send" style="display:none;">↺ Zurücksetzen</button>
       </div>
-      <div id="funk-send-error" class="error-msg" style="margin-top:0.4rem;"></div>
-      <div class="button-row" style="margin-top:0.75rem;">
-        <button class="btn-primary" id="funk-generate-btn" data-i18n="funk-btn-generate">⚙︎ Funkspruch erzeugen</button>
+    </div>
+
+    <!-- Step 6: Independent machine state (hidden until confirmed) -->
+    <div class="card funk-step-card" id="funk-machine-card" style="display:none;">
+      <h2>
+        <span data-i18n="card-state">Zustand der Maschine</span>
+        <span id="funk-model-badge" class="model-badge" style="display:none;"></span>
+      </h2>
+      <div id="funk-position-display" class="position-display">
+        <span style="color:var(--muted); font-size:0.85rem;">–</span>
       </div>
-      <div id="funk-result-wrap" style="display:none; margin-top:1rem;">
-        <div class="funk-result-header">
-          <span class="funk-result-title" data-i18n="funk-result-title">Fertige Nachricht</span>
-          <button class="btn-secondary funk-copy-result-btn" id="funk-copy-result" data-i18n="btn-export">📋︎ Kopieren</button>
+    </div>
+
+    <!-- Step 6b: Independent lampboard (hidden until confirmed) -->
+    <div class="card funk-step-card" id="funk-lamp-card" style="display:none;">
+      <h2 data-i18n="card-lampboard">Lampenfeld</h2>
+      <div class="lampboard">
+        <div class="lamp-row">
+          <div class="lamp" id="funk-lamp-Q">Q</div><div class="lamp" id="funk-lamp-W">W</div><div class="lamp" id="funk-lamp-E">E</div><div class="lamp" id="funk-lamp-R">R</div><div class="lamp" id="funk-lamp-T">T</div><div class="lamp" id="funk-lamp-Z">Z</div><div class="lamp" id="funk-lamp-U">U</div><div class="lamp" id="funk-lamp-I">I</div><div class="lamp" id="funk-lamp-O">O</div>
         </div>
-        <pre id="funk-result-text" class="funk-result-pre"></pre>
+        <div class="lamp-row">
+          <div class="lamp" id="funk-lamp-A">A</div><div class="lamp" id="funk-lamp-S">S</div><div class="lamp" id="funk-lamp-D">D</div><div class="lamp" id="funk-lamp-F">F</div><div class="lamp" id="funk-lamp-G">G</div><div class="lamp" id="funk-lamp-H">H</div><div class="lamp" id="funk-lamp-J">J</div><div class="lamp" id="funk-lamp-K">K</div>
+        </div>
+        <div class="lamp-row">
+          <div class="lamp" id="funk-lamp-P">P</div><div class="lamp" id="funk-lamp-Y">Y</div><div class="lamp" id="funk-lamp-X">X</div><div class="lamp" id="funk-lamp-C">C</div><div class="lamp" id="funk-lamp-V">V</div><div class="lamp" id="funk-lamp-B">B</div><div class="lamp" id="funk-lamp-N">N</div><div class="lamp" id="funk-lamp-M">M</div><div class="lamp" id="funk-lamp-L">L</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 7: Typing strip (hidden until confirmed) -->
+    <div class="card funk-step-card" id="funk-typing-card" style="display:none;">
+      <div class="funk-step-label"><span class="funk-step-num">6</span><span data-i18n="funk-step6-title">Nachricht eingeben</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step6-desc">Buchstabe für Buchstabe eingeben. Jeder Tastendruck dreht die Maschine, leuchtet eine Lampe auf und fügt einen Buchstaben zum Geheimtext hinzu.</p>
+      <div id="funk-typing-zone" class="funk-typing-zone" tabindex="0">
+        <div id="funk-typing-content" class="funk-typing-content" data-i18n="funk-typing-prompt">Buchstabe tippen (A–Z) …</div>
+      </div>
+    </div>
+
+    <!-- Step 8: Cipher paper output (hidden until confirmed) -->
+    <div class="card funk-step-card" id="funk-output-card" style="display:none;">
+      <div class="funk-step-label"><span class="funk-step-num">7</span><span data-i18n="funk-step7-title">Geheimtext</span></div>
+      <div id="funk-cipher-paper" class="funk-paper funk-paper-cipher">
+        <div id="funk-spruchkopf-line" class="funk-spruchkopf-line"></div>
+        <div id="funk-cipher-paper-text" class="funk-paper-text"></div>
+      </div>
+      <div class="button-row" style="margin-top:0.75rem;">
+        <button class="btn-secondary" id="funk-copy-result" data-i18n="funk-btn-copy-msg">📋︎ Nachricht kopieren</button>
       </div>
     </div>
 
