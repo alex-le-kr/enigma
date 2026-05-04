@@ -1,11 +1,12 @@
 'use strict';
 
 // ── i18n engine ───────────────────────────────────────────────────────────────
-// Language data lives in languages/<CODE>.js  (window.ENIGMA_LANG_<CODE>)
-// languages/manifest.js populates window.ENIGMA_LANGUAGES
+// Language data is fetched from languages/<CODE>.json via the local server.
+// languages/manifest.json lists all available languages.
 
 const I18N_KEY = 'enigma-lang';
 let _strings = {};
+let _languages = [];
 
 function t(key) {
   return _strings[key] ?? key;
@@ -17,7 +18,6 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const val = _strings[el.dataset.i18n];
     if (val === undefined) return;
-    // For edu-toggle buttons, preserve the ▼/▲ arrow prefix
     if (el.classList.contains('edu-toggle')) {
       const isOpen = document.getElementById(el.dataset.target)?.classList.contains('open');
       el.textContent = (isOpen ? '▲ ' : '▼ ') + val;
@@ -43,50 +43,30 @@ function applyTranslations() {
 function applyLanguageData(data) {
   _strings = data.strings || {};
   applyTranslations();
-  // Rebuild dynamically-generated rotor slots so labels re-translate
   if (typeof rebuildRotorSlots === 'function') {
     const modelEl = document.getElementById('model-select');
     if (modelEl) rebuildRotorSlots(modelEl.value);
   }
-}
-
-function globalKeyFor(code) {
-  // PT-BR → ENIGMA_LANG_PT_BR
-  return 'ENIGMA_LANG_' + code.replace(/-/g, '_');
+  if (typeof window._onLangLoad === 'function') window._onLangLoad();
 }
 
 function applyDir(data) {
-  document.documentElement.dir = data.dir === 'rtl' ? 'rtl' : 'ltr';
+  document.documentElement.dir  = data.dir === 'rtl' ? 'rtl' : 'ltr';
+  document.documentElement.lang = (data.code || 'de').toLowerCase().replace('_', '-');
 }
 
 function loadLanguage(code) {
-  return new Promise((resolve, reject) => {
-    const globalKey = globalKeyFor(code);
-    if (window[globalKey]) {
+  return fetch('languages/' + code + '.json')
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' loading ' + code);
+      return res.json();
+    })
+    .then(data => {
       localStorage.setItem(I18N_KEY, code);
-      applyDir(window[globalKey]);
-      applyLanguageData(window[globalKey]);
+      applyDir(data);
+      applyLanguageData(data);
       renderLanguageDropdown();
-      resolve();
-      return;
-    }
-    // Load the .js file via script tag (file:// compatible)
-    const script = document.createElement('script');
-    script.src = 'languages/' + code + '.js';
-    script.onload = () => {
-      if (window[globalKey]) {
-        localStorage.setItem(I18N_KEY, code);
-        applyDir(window[globalKey]);
-        applyLanguageData(window[globalKey]);
-        renderLanguageDropdown();
-        resolve();
-      } else {
-        reject(new Error('Language data not found after loading ' + code));
-      }
-    };
-    script.onerror = () => reject(new Error('Cannot load language: ' + code));
-    document.head.appendChild(script);
-  });
+    });
 }
 
 // ── Globe button & dropdown ───────────────────────────────────────────────────
@@ -103,17 +83,15 @@ function renderLanguageDropdown() {
   if (existing) existing.remove();
   if (!dropdownOpen) return;
 
-  const langs = window.ENIGMA_LANGUAGES || [];
-  const cols = columnCount(langs.length);
+  const cols    = columnCount(_languages.length);
   const current = localStorage.getItem(I18N_KEY) || 'DE';
 
   const dropdown = document.createElement('div');
   dropdown.id = 'lang-dropdown';
   dropdown.className = 'lang-dropdown';
-  // Start with auto columns so items render at natural width
   dropdown.style.gridTemplateColumns = `repeat(${cols}, auto)`;
 
-  langs.forEach(lang => {
+  _languages.forEach(lang => {
     const item = document.createElement('button');
     item.className = 'lang-item' + (lang.code === current ? ' lang-item-active' : '');
     item.innerHTML = `<span class="lang-code">${lang.code}</span><span class="lang-name">${lang.name}</span>`;
@@ -128,7 +106,6 @@ function renderLanguageDropdown() {
   const wrapper = document.getElementById('lang-btn-wrapper');
   wrapper.appendChild(dropdown);
 
-  // After paint: measure widest item, then lock all columns to that width
   requestAnimationFrame(() => {
     const items = dropdown.querySelectorAll('.lang-item');
     let maxW = 0;
@@ -137,8 +114,15 @@ function renderLanguageDropdown() {
   });
 }
 
+function closeLangDropdown() {
+  dropdownOpen = false;
+  renderLanguageDropdown();
+}
+window.closeLangDropdown = closeLangDropdown;
+
 function toggleDropdown(e) {
   e.stopPropagation();
+  if (!dropdownOpen && window.closeThemeDropdown) window.closeThemeDropdown();
   dropdownOpen = !dropdownOpen;
   renderLanguageDropdown();
 }
@@ -156,7 +140,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btn) btn.addEventListener('click', toggleDropdown);
 
   const saved = localStorage.getItem(I18N_KEY) || 'DE';
-  loadLanguage(saved).catch(() => {
-    if (saved !== 'DE') loadLanguage('DE').catch(() => {});
-  });
+
+  // Fetch manifest first, then load the saved language
+  fetch('languages/manifest.json')
+    .then(res => res.json())
+    .then(langs => {
+      _languages = langs;
+      return loadLanguage(saved);
+    })
+    .catch(() => {
+      // Manifest failed or saved language failed — fall back to DE
+      if (saved !== 'DE') {
+        return fetch('languages/manifest.json')
+          .then(res => res.json())
+          .then(langs => { _languages = langs; })
+          .catch(() => {})
+          .then(() => loadLanguage('DE'));
+      }
+    });
 });

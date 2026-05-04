@@ -50,13 +50,13 @@ function validatePlugboard(pairsString) {
   const pairs = pairsString.trim().toUpperCase().split(/\s+/);
   const used = new Set();
   for (const pair of pairs) {
-    if (!/^[A-Z]{2}$/.test(pair)) return `Ungültiges Paar: "${pair}"`;
-    if (pair[0] === pair[1]) return `Buchstabe mit sich selbst verbunden: ${pair[0]}`;
-    if (used.has(pair[0]) || used.has(pair[1])) return `Buchstabe mehrfach verwendet in: ${pair}`;
+    if (!/^[A-Z]{2}$/.test(pair)) return { key: 'error-plug-invalid-pair', arg: pair };
+    if (pair[0] === pair[1]) return { key: 'error-plug-self-pair', arg: pair[0] };
+    if (used.has(pair[0]) || used.has(pair[1])) return { key: 'error-plug-duplicate', arg: pair };
     used.add(pair[0]);
     used.add(pair[1]);
   }
-  if (pairs.length > 13) return 'Maximal 13 Steckerpaare erlaubt';
+  if (pairs.length > 13) return { key: 'error-plug-too-many' };
   return null;
 }
 
@@ -93,6 +93,16 @@ class Enigma {
 
   reset() {
     this.positions = this.startPositions.slice();
+  }
+
+  // Save current live position as a named checkpoint
+  saveCheckpoint() {
+    this._checkpoint = this.positions.slice();
+  }
+
+  // Restore to the saved checkpoint (falls back to startPositions if none saved)
+  resetToCheckpoint() {
+    this.positions = (this._checkpoint || this.startPositions).slice();
   }
 
   getPositions() {
@@ -175,10 +185,65 @@ class Enigma {
   encodeString(text) {
     return text.split('').map(c => this.encodeChar(c)).join('');
   }
+
+  // Returns full intermediate path for the Analyse tab visualisation.
+  encodeCharTrace(letter) {
+    const upper = letter.toUpperCase();
+    if (!/[A-Z]/.test(upper)) return null;
+
+    const posBefore = this.positions.slice();
+    this._stepRotors();
+    const posAfter = this.positions.slice();
+    const L = n => String.fromCharCode(65 + n);
+    const stepped = posBefore.reduce((acc, p, i) => { if (p !== posAfter[i]) acc.push(i); return acc; }, []);
+
+    const stages = [];
+    let signal = upper.charCodeAt(0) - 65;
+
+    // Plugboard in
+    const plugInOut = this.plugboardMap[signal];
+    stages.push({ id: 'plug-in', in: L(signal), out: L(plugInOut) });
+    signal = plugInOut;
+
+    // Forward pass: right to left (highest index → 0)
+    for (let i = this.rotorNames.length - 1; i >= 0; i--) {
+      const before = signal;
+      signal = this._encodeThrough(signal, i, 'fwd');
+      stages.push({ id: `r-fwd-${i}`, rotorIdx: i, name: this.rotorNames[i], pos: L(posAfter[i]), in: L(before), out: L(signal) });
+    }
+
+    // Reflector
+    const refIn = signal;
+    signal = this.reflectorWiring[signal];
+    stages.push({ id: 'reflector', name: this.reflectorName, in: L(refIn), out: L(signal) });
+
+    // Backward pass: left to right (0 → highest index)
+    for (let i = 0; i < this.rotorNames.length; i++) {
+      const before = signal;
+      signal = this._encodeThrough(signal, i, 'bwd');
+      stages.push({ id: `r-bwd-${i}`, rotorIdx: i, name: this.rotorNames[i], pos: L(posAfter[i]), in: L(before), out: L(signal) });
+    }
+
+    // Plugboard out
+    const plugOutIn = signal;
+    signal = this.plugboardMap[signal];
+    stages.push({ id: 'plug-out', in: L(plugOutIn), out: L(signal) });
+
+    return {
+      input: upper,
+      output: L(signal),
+      stepped,
+      posBefore: posBefore.map(L),
+      posAfter:  posAfter.map(L),
+      rotorNames: this.rotorNames.slice(),
+      reflectorName: this.reflectorName,
+      stages,
+    };
+  }
 }
 
 function exportConfig(config) {
-  return JSON.stringify(config, null, 2);
+  return JSON.stringify(config);
 }
 
 function importConfig(jsonString) {

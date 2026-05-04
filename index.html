@@ -4,27 +4,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Enigma-Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1a2e'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' text-anchor='middle' fill='%23f5a623'%3EE%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
-  <script src="languages/manifest.js"></script>
+  <script>try{var t=localStorage.getItem('enigmaTheme');if(t&&t!=='nacht')document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
 <body>
 
 <header>
   <h1>ENIGMA</h1>
   <span data-i18n="header-subtitle">Verschlüsselungsmaschine — Simulator</span>
-  <div id="lang-btn-wrapper" class="lang-btn-wrapper">
-    <button id="lang-btn" class="lang-btn" title="Language / Sprache">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-      </svg>
-    </button>
+  <div class="header-controls">
+    <div id="theme-btn-wrapper" class="theme-btn-wrapper">
+      <button id="theme-btn" class="theme-btn" title="Theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 2a10 10 0 0 1 0 20c-2 0-3-1-3-2.5 0-2 2-3.5 2-5.5 0-1.7-1.3-3-3-3-1 0-2 .5-2.5 1.3"/>
+        </svg>
+      </button>
+    </div>
+    <div id="lang-btn-wrapper" class="lang-btn-wrapper">
+      <button id="lang-btn" class="lang-btn" title="Language / Sprache">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <div class="main-tabs">
-  <button class="tab-btn active" data-tab="tab-settings" data-i18n="tab-settings">⚙ Einstellungen</button>
-  <button class="tab-btn" data-tab="tab-encode" data-i18n="tab-encode">✉ Verschlüsseln</button>
+  <button class="tab-btn" data-tab="tab-keygen" data-i18n="tab-keygen">📋︎ Schlüsselblatt</button>
+  <button class="tab-btn active" data-tab="tab-settings" data-i18n="tab-settings">⚙︎ Einstellungen</button>
+  <button class="tab-btn" data-tab="tab-encode" data-i18n="tab-encode">✉︎ Verschlüsseln</button>
+  <button class="tab-btn" data-tab="tab-analyse" data-i18n="tab-analyse">🔬︎ Analyse</button>
+  <button class="tab-btn" data-tab="tab-funkspruch" data-i18n="tab-funkspruch">📡︎ Funkspruch</button>
 </div>
 
 <!-- ═══════════════════════════════════════════════════ SETTINGS TAB -->
@@ -45,6 +59,19 @@
         <option value="Enigma I">Enigma I (Wehrmacht / Luftwaffe)</option>
         <option value="M4">Enigma M4 (Kriegsmarine)</option>
       </select>
+    </div>
+  </div>
+
+  <div class="plaque">
+    <div class="plaque-text" data-i18n="plaque-line1">Schlüsselangaben erfolgen entweder durch Zahlen oder Buchstaben.</div>
+    <div class="plaque-text" data-i18n="plaque-line2">Zum Umsetzen der Zahlen in Buchstaben oder umgekehrt dient nachstehende Tafel:</div>
+    <div class="plaque-table">
+      <div class="plaque-row plaque-letters">
+        <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span>
+      </div>
+      <div class="plaque-row plaque-numbers">
+        <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span>
+      </div>
     </div>
   </div>
 
@@ -85,19 +112,29 @@
     <div class="edu-content" id="help-plugboard">
       <p data-i18n-html="help-plugboard-p">Das Steckerbrett vertauscht bis zu 13 Buchstabenpaare vor und nach der Walzenpassage. Zum Beispiel tauscht das Paar <code>AB</code> alle A mit B und alle B mit A aus — und zwar zusätzlich zur Walzenverschlüsselung.</p>
       <ul>
-        <li data-i18n-html="help-plugboard-li-1">Paare als Großbuchstaben eingeben, durch Leerzeichen getrennt: <code>AB CD EF</code></li>
+        <li data-i18n="help-plugboard-li-1">Ersten Buchstaben anklicken (leuchtet auf), dann zweiten Buchstaben anklicken — das Paar wird gebildet.</li>
         <li data-i18n="help-plugboard-li-2">Maximal 13 Paare erlaubt</li>
         <li data-i18n="help-plugboard-li-3">Kein Buchstabe darf in mehreren Paaren vorkommen</li>
-        <li data-i18n="help-plugboard-li-4">Kein Steckerbrett = leeres Feld lassen</li>
+        <li data-i18n="help-plugboard-li-4">Auf einen farbigen Buchstaben oder das ✕︎ im Chip klicken, um ein Paar zu entfernen</li>
       </ul>
     </div>
-    <textarea id="plugboard-input" data-i18n-placeholder="plugboard-placeholder" placeholder="z.B. AB CD EF GH IJ KL MN"></textarea>
+    <div id="plugboard-grid" class="plugboard-grid">
+      <div class="plug-row"><button class="plug-btn" data-letter="Q">Q</button><button class="plug-btn" data-letter="W">W</button><button class="plug-btn" data-letter="E">E</button><button class="plug-btn" data-letter="R">R</button><button class="plug-btn" data-letter="T">T</button><button class="plug-btn" data-letter="Z">Z</button><button class="plug-btn" data-letter="U">U</button><button class="plug-btn" data-letter="I">I</button><button class="plug-btn" data-letter="O">O</button></div>
+      <div class="plug-row"><button class="plug-btn" data-letter="A">A</button><button class="plug-btn" data-letter="S">S</button><button class="plug-btn" data-letter="D">D</button><button class="plug-btn" data-letter="F">F</button><button class="plug-btn" data-letter="G">G</button><button class="plug-btn" data-letter="H">H</button><button class="plug-btn" data-letter="J">J</button><button class="plug-btn" data-letter="K">K</button></div>
+      <div class="plug-row"><button class="plug-btn" data-letter="P">P</button><button class="plug-btn" data-letter="Y">Y</button><button class="plug-btn" data-letter="X">X</button><button class="plug-btn" data-letter="C">C</button><button class="plug-btn" data-letter="V">V</button><button class="plug-btn" data-letter="B">B</button><button class="plug-btn" data-letter="N">N</button><button class="plug-btn" data-letter="M">M</button><button class="plug-btn" data-letter="L">L</button></div>
+    </div>
+    <div id="plug-pairs" class="plug-pairs"></div>
+    <div class="plug-counter-row">
+      <span id="plug-counter" class="plug-counter">0 / 13</span>
+    </div>
     <div id="plug-error" class="error-msg"></div>
   </div>
 
   <div class="button-row">
-    <button class="btn-primary" id="apply-btn" data-i18n="btn-apply">✓ Einstellungen übernehmen</button>
+    <button class="btn-primary" id="apply-btn" data-i18n="btn-apply">✓︎ Einstellungen übernehmen</button>
+    <button class="btn-secondary" id="randomize-btn" data-i18n="btn-randomize">🎲︎ Zufällige Einstellungen</button>
   </div>
+  <div id="settings-error" class="error-msg" style="display:none; margin-top:0.5rem;"></div>
 
   <div class="card codebook-area" style="margin-top:1.5rem;">
     <h2 data-i18n="card-codebook">Schlüsselblatt — Export / Import</h2>
@@ -106,32 +143,54 @@
       <p data-i18n="help-codebook-p">Das Schlüsselblatt enthält alle Einstellungen in einem kompakten Format — analog zum historischen Tagesschlüssel, den Enigma-Funker täglich aus einer Schlüsseltafel entnehmen mussten.</p>
       <ol style="padding-left:1.2rem; line-height:1.7;">
         <li data-i18n-html="help-codebook-li-1">Einstellungen festlegen und <strong>„Einstellungen übernehmen"</strong> klicken.</li>
-        <li data-i18n-html="help-codebook-li-2"><strong>„Exportieren &amp; Kopieren"</strong> klicken — der Schlüsseltext wird in die Zwischenablage kopiert.</li>
+        <li data-i18n-html="help-codebook-li-2">Der Schlüsseltext wird automatisch aktualisiert — <strong>„Kopieren"</strong> klicken, um ihn in die Zwischenablage zu kopieren.</li>
         <li data-i18n="help-codebook-li-3">Schlüsseltext an den anderen Teilnehmer senden (E-Mail, Chat o.ä.).</li>
         <li data-i18n-html="help-codebook-li-4">Der andere Teilnehmer fügt den Text hier ein und klickt <strong>„Importieren &amp; Übernehmen"</strong>.</li>
         <li data-i18n-html="help-codebook-li-5">Beide Teilnehmer wechseln zum Tab <strong>„Verschlüsseln"</strong> und beginnen mit der Nachricht.</li>
       </ol>
     </div>
-    <p style="font-size:0.82rem; color: var(--muted); margin-bottom:0.75rem;" data-i18n="codebook-desc">
-      Exportieren Sie die aktuellen Einstellungen und senden Sie den Text an den anderen Teilnehmer. Dieser fügt den Text ein und klickt auf „Importieren".
-    </p>
+    <p id="codebook-hint" class="codebook-hint" data-i18n="codebook-hint">Wird automatisch aktualisiert — empfangenen Schlüssel hier einfügen, um ihn zu importieren.</p>
     <textarea id="codebook-area" data-i18n-placeholder="codebook-placeholder" placeholder="Schlüssel hier einfügen oder exportieren…"></textarea>
     <div class="button-row">
-      <button class="btn-secondary" id="export-btn" data-i18n-html="btn-export">📋 Exportieren &amp; Kopieren</button>
+      <button class="btn-secondary" id="export-btn" data-i18n-html="btn-export">📋︎ Kopieren</button>
       <button class="btn-green" id="import-btn" data-i18n-html="btn-import">⬇ Importieren &amp; Übernehmen</button>
     </div>
+    <div id="import-error" class="error-msg" style="display:none; margin-top:0.5rem;"></div>
   </div>
 
 </div>
 
 <!-- ═══════════════════════════════════════════════════ ENCODE TAB -->
 <div id="tab-encode" class="tab-panel">
+  <div id="encode-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured">Noch keine Einstellungen übernommen — bitte zum Tab „Einstellungen" wechseln und „Übernehmen" klicken.</div>
+
+  <!-- Text Preparation panel -->
+  <div class="card prep-card" id="prep-card">
+    <div class="prep-header">
+      <h2 data-i18n="card-prep">Textvorbereitung</h2>
+      <button class="prep-collapse-btn" id="prep-collapse-btn" aria-expanded="true" data-i18n-title="prep-collapse-hide" title="Ausblenden">▲</button>
+    </div>
+    <div id="prep-body">
+      <p class="prep-desc" data-i18n="prep-desc">Historische Enigma-Operatoren bereiteten Nachrichten vor der Verschlüsselung auf. Alle Schritte sind optional.</p>
+      <p class="prep-noun-hint" data-i18n-html="prep-noun-hint">Eigennamen manuell einschließen: <code>XBERLINX</code>, <code>XHITLERX</code></p>
+      <textarea id="prep-input" class="prep-textarea" spellcheck="false" autocomplete="off" rows="3" data-i18n-placeholder="prep-placeholder" placeholder="Rohtext hier eingeben…"></textarea>
+      <div class="prep-btn-row">
+        <button class="btn-secondary prep-btn" id="prep-punct"   data-i18n="btn-prep-punct">Satzzeichen → X</button>
+        <button class="btn-secondary prep-btn" id="prep-numx"    data-i18n="btn-prep-numx">Zahlen ziffernweise + X</button>
+        <button class="btn-secondary prep-btn" id="prep-chck"    data-i18n="btn-prep-chck">CH / CK → Q</button>
+        <button class="btn-secondary prep-btn" id="prep-all"     data-i18n="btn-prep-all">Alle anwenden</button>
+      </div>
+      <div class="button-row" style="margin-top:0.5rem;">
+        <button class="btn-green" id="prep-send" data-i18n="btn-prep-send">→ An Verschlüsselung übergeben</button>
+      </div>
+    </div>
+  </div>
 
   <div class="card">
     <h2>
       <span data-i18n="card-state">Zustand der Maschine</span>
       <span id="status-badge" class="status-badge inactive" data-i18n="status-not-configured">Nicht konfiguriert</span>
-      <span id="model-badge" class="model-badge" style="display:none"></span>
+      <span id="model-badge" class="model-badge"></span>
     </h2>
     <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-state">▼ Hilfe</button>
     <div class="edu-content" id="help-state">
@@ -148,7 +207,7 @@
 
     <div class="button-row">
       <button class="btn-secondary" id="reset-rotors-btn" data-i18n="btn-reset">↺ Startposition zurücksetzen</button>
-      <button class="btn-secondary" id="clear-btn" data-i18n="btn-clear">✕ Eingabe löschen</button>
+      <button class="btn-secondary" id="clear-btn" data-i18n="btn-clear">✕︎ Eingabe löschen</button>
     </div>
   </div>
 
@@ -183,6 +242,7 @@
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;" data-i18n="message-desc">
       Geben Sie den Klartext oder Geheimtext ein (nur A–Z, Leerzeichen werden ignoriert). Die Enigma ist symmetrisch — dieselbe Operation ver- und entschlüsselt.
     </p>
+    <div id="msg-length-warning" class="msg-length-warning" style="display:none;"></div>
     <div class="encode-area">
       <div>
         <div class="field-label" data-i18n="label-input">Eingabe</div>
@@ -202,8 +262,334 @@
 
 </div>
 
+<!-- ═══════════════════════════════════════════════════ ANALYSE TAB -->
+<div id="tab-analyse" class="tab-panel">
+  <div id="analyse-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured">Noch keine Einstellungen übernommen.</div>
+
+  <!-- Mode toggle + input -->
+  <div class="card">
+    <h2 data-i18n="card-analyse-input">Eingabe</h2>
+    <div class="analyse-mode-row">
+      <button class="analyse-mode-btn active" id="mode-keyboard" data-i18n="mode-keyboard">⌨ Tastatur</button>
+      <button class="analyse-mode-btn" id="mode-message" data-i18n="mode-message">📝︎ Nachricht</button>
+    </div>
+
+    <!-- Keyboard mode -->
+    <div id="analyse-keyboard-zone" class="analyse-keyboard-zone">
+      <div class="analyse-key-prompt" data-i18n="analyse-key-prompt">Buchstabe tippen (A–Z) …</div>
+    </div>
+
+    <!-- Message mode -->
+    <div id="analyse-message-zone" class="analyse-message-zone" style="display:none;">
+      <textarea id="analyse-input" data-i18n-placeholder="input-placeholder" placeholder="Text hier eingeben…" spellcheck="false" autocomplete="off" rows="2"></textarea>
+      <div class="analyse-controls">
+        <button class="btn-primary"   id="analyse-step-btn"  data-i18n="analyse-step">Step ▶</button>
+        <button class="btn-secondary" id="analyse-run-btn"   data-i18n="analyse-run">▶▶ Ausführen</button>
+        <span id="analyse-counter" class="analyse-counter">0 / 0</span>
+      </div>
+    </div>
+
+    <!-- Always-visible reset -->
+    <div class="button-row" style="margin-top:0.6rem;">
+      <button class="btn-secondary" id="analyse-reset-btn" data-i18n="btn-reset">↺ Zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- Rotor stepping strip -->
+  <div class="card" id="analyse-rotor-strip-card">
+    <h2 data-i18n="card-analyse-rotors">Walzenstellung</h2>
+    <div id="analyse-rotor-strip" class="analyse-rotor-strip">
+      <span style="color:var(--muted);font-size:0.85rem;" data-i18n="status-not-configured">–</span>
+    </div>
+  </div>
+
+  <!-- Signal path diagram -->
+  <div class="card">
+    <h2 data-i18n="card-analyse-path">Signalweg</h2>
+    <div id="analyse-diagram" class="analyse-diagram">
+      <div class="analyse-diagram-placeholder" data-i18n="analyse-placeholder">Buchstabe eingeben, um den Signalweg zu sehen.</div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="card">
+    <h2 data-i18n="card-analyse-output">Ausgabe</h2>
+    <div id="analyse-last-pair" class="analyse-last-pair"></div>
+    <textarea id="analyse-output" class="analyse-output-area" readonly spellcheck="false" placeholder="–"></textarea>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ KEYGEN TAB -->
+<div id="tab-keygen" class="tab-panel">
+
+  <!-- Config card -->
+  <div class="card">
+    <h2 data-i18n="card-keygen-header">Kopfzeile</h2>
+    <div class="form-row">
+      <label data-i18n="label-ks-unit">Einheit</label>
+      <input type="text" id="ks-unit" style="flex:1; min-width:160px;">
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-direction">Richtung / Netz</label>
+      <input type="text" id="ks-direction" style="flex:1; min-width:160px;">
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-number">Schlüsselnr.</label>
+      <input type="text" id="ks-number" inputmode="numeric" pattern="[0-9]*" style="width:6rem;">
+      <span id="ks-number-error" class="error-msg"></span>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-copy">Exemplar-Nr.</label>
+      <input type="text" id="ks-copy" inputmode="numeric" pattern="[0-9]*" style="width:6rem;">
+      <span id="ks-copy-error" class="error-msg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-i18n="card-keygen-machine">Maschineneinstellungen</h2>
+    <div class="form-row">
+      <label data-i18n="label-ks-model">Modell</label>
+      <select id="ks-model">
+        <option value="Enigma I">Enigma I (Wehrmacht / Luftwaffe)</option>
+        <option value="M4">Enigma M4 (Kriegsmarine)</option>
+      </select>
+    </div>
+    <div class="form-row" id="ks-extra-row">
+      <label data-i18n="label-ks-extra">Zusatzwalze (M4)</label>
+      <select id="ks-extra">
+        <option value="Beta">Beta</option>
+        <option value="Gamma">Gamma</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-reflector">Umkehrwalze</label>
+      <select id="ks-reflector"></select>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-month">Monat</label>
+      <select id="ks-month"></select>
+      <select id="ks-year" style="width:5.5rem;"></select>
+    </div>
+    <div class="form-row">
+      <label data-i18n="label-ks-lang">Sprache</label>
+      <select id="ks-lang">
+        <option value="de">Deutsch</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="button-row">
+    <button class="btn-primary" id="ks-generate-btn" data-i18n="btn-keygen-generate">⚙︎ Schlüsselblatt erzeugen</button>
+  </div>
+  <div id="ks-error" class="error-msg" style="margin-top:0.5rem;"></div>
+
+  <!-- Preview + print -->
+  <div id="ks-preview-wrap" style="display:none; margin-top:1.5rem;">
+    <div class="button-row" style="margin-bottom:1rem;">
+      <button class="btn-secondary" id="ks-print-btn" data-i18n="btn-keygen-print">🖨︎ Als PDF drucken</button>
+    </div>
+    <div id="ks-preview"></div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════ FUNKSPRUCH TAB -->
+<div id="tab-funkspruch" class="tab-panel">
+
+  <div id="funk-banner" class="encode-banner" style="display:none;" data-i18n="banner-not-configured"></div>
+
+  <!-- Intro + help -->
+  <div class="card">
+    <div class="funk-intro-header">
+      <h2 data-i18n="card-funk-intro">📡︎ Funkspruch — Historisches Übertragungsverfahren</h2>
+      <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-funk-intro">▼ Hilfe</button>
+    </div>
+    <div class="edu-content" id="help-funk-intro">
+      <h3 data-i18n="funk-help-h1">Was ist ein Funkspruch?</h3>
+      <p data-i18n="funk-help-p1">Ein Funkspruch war eine verschlüsselte Funknachricht der Wehrmacht. Jede Nachricht folgte einem genauen Protokoll, das sicherstellte, dass Sender und Empfänger trotz täglich wechselnder Tagesschlüssel kommunizieren konnten, ohne den eigentlichen Nachrichtenschlüssel im Klartext zu übermitteln.</p>
+      <h3 data-i18n="funk-help-h2">Warum dieses Verfahren?</h3>
+      <p data-i18n="funk-help-p2">Alle Teilnehmer eines Schlüsselnetzes verwendeten denselben Tagesschlüssel (Walzenlage, Ringstellung, Steckerverbindungen). Würden alle Nachrichten mit demselben Startpunkt verschlüsselt, könnten Kryptoanalytiker Muster erkennen. Deshalb wählte jeder Funker für jede Nachricht einen eigenen zufälligen Spruchschlüssel — und übermittelte ihn verschlüsselt im Nachrichtenkopf.</p>
+      <h3 data-i18n="funk-help-h3">Ablauf (Sender)</h3>
+      <ol class="funk-help-ol">
+        <li data-i18n="funk-help-send-1">Text vorbereiten: Satzzeichen ersetzen, Eigennamen einschließen, Zahlen ausschreiben, CH/CK → Q.</li>
+        <li data-i18n="funk-help-send-2">Grundstellung wählen (z.B. QWE) — zufällige Startposition für die Verschlüsselung des Spruchschlüssels.</li>
+        <li data-i18n-html="funk-help-send-3">Spruchschlüssel wählen (z.B. RTZ) — die eigentliche Startposition für die Nachricht. Walzen auf Grundstellung stellen, RTZ eintippen → verschlüsselter Indikator erscheint (z.B. EWG).</li>
+        <li data-i18n="funk-help-send-4">Kenngruppe aus dem Schlüsselblatt nachschlagen (3 Buchstaben, z.B. NOW). Permutieren (z.B. OWN), zwei zufällige Füllbuchstaben voranstellen (z.B. XY) → XYOWN. Diese erste 5er-Gruppe wird unverschlüsselt übertragen.</li>
+        <li data-i18n="funk-help-send-5">Walzen auf Spruchschlüssel (RTZ) stellen, Klartext verschlüsseln.</li>
+        <li data-i18n-html="funk-help-send-6">Spruchkopf übermitteln: <code>2220 167 = qwe ewg =</code>, dann Kenngruppe + Geheimtext.</li>
+      </ol>
+      <h3 data-i18n="funk-help-h4">Ablauf (Empfänger)</h3>
+      <ol class="funk-help-ol">
+        <li data-i18n="funk-help-recv-1">Spruchkopf lesen: Grundstellung (QWE) und verschlüsselten Indikator (EWG) entnehmen.</li>
+        <li data-i18n="funk-help-recv-2">Walzen auf QWE stellen, EWG eintippen → Lampen zeigen RTZ = Spruchschlüssel.</li>
+        <li data-i18n="funk-help-recv-3">Erste 5er-Gruppe entnehmen (XYOWN): erste 2 Buchstaben ignorieren, verbleibende 3 alphabetisch sortieren (OWN → NOW), im Schlüsselblatt prüfen.</li>
+        <li data-i18n="funk-help-recv-4">Walzen auf RTZ stellen, Geheimtext eingeben → Klartext erscheint.</li>
+      </ol>
+    </div>
+
+    <!-- Mode toggle -->
+    <div class="funk-mode-row">
+      <button class="funk-mode-btn active" id="funk-mode-send" data-i18n="funk-mode-send">📤︎ Senden</button>
+      <button class="funk-mode-btn" id="funk-mode-recv" data-i18n="funk-mode-recv">📥︎ Empfangen</button>
+    </div>
+  </div>
+
+  <!-- ── SEND PANEL ── -->
+  <div id="funk-send-panel">
+
+    <!-- Step 1: Text -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">1</span><span data-i18n="funk-step1-title">Nachrichtentext</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step1-desc">Geben Sie den vorbereiteten Klartext ein (nur A–Z). Sie können den Text aus dem Tab „Verschlüsseln → Textvorbereitung" übernehmen oder direkt hier eingeben.</p>
+      <textarea id="funk-plaintext" class="funk-textarea" rows="4" spellcheck="false" autocomplete="off" data-i18n-placeholder="funk-plaintext-placeholder" placeholder="Vorbereiteten Klartext hier eingeben…"></textarea>
+      <div class="funk-field-hint" id="funk-charcount"></div>
+    </div>
+
+    <!-- Step 2: Grundstellung -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">2</span><span data-i18n="funk-step2-title">Grundstellung</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step2-desc">Wählen Sie eine zufällige 3-Buchstaben-Startposition (Grundstellung). Diese wird im Spruchkopf offen übertragen — sie ist der Ausgangspunkt für die Verschlüsselung des Spruchschlüssels.</p>
+      <div class="funk-letter-row">
+        <input type="text" class="funk-letter-input" id="funk-grund-0" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-grund-1" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-grund-2" maxlength="1" autocomplete="off" spellcheck="false">
+        <button class="btn-secondary funk-rand-btn" id="funk-rand-grund" title="Zufällig">🎲︎</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Spruchschlüssel -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">3</span><span data-i18n="funk-step3-title">Spruchschlüssel</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step3-desc">Wählen Sie einen zufälligen 3-Buchstaben-Spruchschlüssel. Die Maschine wird auf die Grundstellung gestellt und verschlüsselt diese drei Buchstaben — der Indikator ist das Ergebnis.</p>
+      <div class="funk-letter-row">
+        <input type="text" class="funk-letter-input" id="funk-spruch-0" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-spruch-1" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-spruch-2" maxlength="1" autocomplete="off" spellcheck="false">
+        <button class="btn-secondary funk-rand-btn" id="funk-rand-spruch" title="Zufällig">🎲︎</button>
+      </div>
+      <div class="funk-indicator-row" id="funk-indicator-row" style="display:none;">
+        <span class="funk-indicator-label" data-i18n="funk-indicator-label">Indikator:</span>
+        <span class="funk-indicator-value" id="funk-indicator-value"></span>
+      </div>
+    </div>
+
+    <!-- Step 4: Kenngruppe -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">4</span><span data-i18n="funk-step4-title">Kenngruppe</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step4-desc">Schlagen Sie die Kenngruppe für heute im Schlüsselblatt nach und geben Sie die 3 Buchstaben ein. Der Simulator permutiert sie und fügt zwei zufällige Füllbuchstaben hinzu.</p>
+      <div class="funk-letter-row">
+        <input type="text" class="funk-letter-input" id="funk-kenn-0" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-kenn-1" maxlength="1" autocomplete="off" spellcheck="false">
+        <input type="text" class="funk-letter-input" id="funk-kenn-2" maxlength="1" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="funk-indicator-row" id="funk-kenn-row" style="display:none;">
+        <span class="funk-indicator-label" data-i18n="funk-kenn-group-label">Kenngruppe (getarnt):</span>
+        <span class="funk-indicator-value" id="funk-kenn-value"></span>
+      </div>
+    </div>
+
+    <!-- Step 5: Result -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">5</span><span data-i18n="funk-step5-title">Funkspruch erzeugen</span></div>
+      <p class="funk-step-desc" data-i18n="funk-step5-desc">Klicken Sie auf „Erzeugen" — der vollständige Funkspruch mit Spruchkopf, Kenngruppe und Geheimtext wird angezeigt.</p>
+      <div class="funk-time-row">
+        <label class="funk-time-label" data-i18n="funk-time-label">Uhrzeit</label>
+        <input type="text" id="funk-time" class="funk-time-input" maxlength="4" autocomplete="off" placeholder="HHMM">
+      </div>
+      <div id="funk-send-error" class="error-msg" style="margin-top:0.4rem;"></div>
+      <div class="button-row" style="margin-top:0.75rem;">
+        <button class="btn-primary" id="funk-generate-btn" data-i18n="funk-btn-generate">⚙︎ Funkspruch erzeugen</button>
+      </div>
+      <div id="funk-result-wrap" style="display:none; margin-top:1rem;">
+        <div class="funk-result-header">
+          <span class="funk-result-title" data-i18n="funk-result-title">Fertige Nachricht</span>
+          <button class="btn-secondary funk-copy-result-btn" id="funk-copy-result" data-i18n="btn-export">📋︎ Kopieren</button>
+        </div>
+        <pre id="funk-result-text" class="funk-result-pre"></pre>
+      </div>
+    </div>
+
+  </div><!-- /funk-send-panel -->
+
+  <!-- ── RECEIVE PANEL ── -->
+  <div id="funk-recv-panel" style="display:none;">
+
+    <!-- Step 1: Spruchkopf -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">1</span><span data-i18n="funk-recv-step1-title">Spruchkopf eingeben</span></div>
+      <p class="funk-step-desc" data-i18n="funk-recv-step1-desc">Geben Sie den empfangenen Spruchkopf ein — Format: <code>HHMM LÄNGE = GRS IND =</code>, z.B. <code>2220 167 = qwe ewg =</code></p>
+      <input type="text" id="funk-recv-header" class="funk-recv-header-input" autocomplete="off" spellcheck="false" placeholder="2220 167 = qwe ewg =">
+      <div id="funk-recv-parsed" class="funk-recv-parsed" style="display:none;">
+        <div class="funk-parsed-row"><span class="funk-parsed-label" data-i18n="funk-parsed-time">Uhrzeit:</span><span id="funk-parsed-time-val" class="funk-parsed-val"></span></div>
+        <div class="funk-parsed-row"><span class="funk-parsed-label" data-i18n="funk-parsed-length">Buchstabenzahl:</span><span id="funk-parsed-len-val" class="funk-parsed-val"></span></div>
+        <div class="funk-parsed-row"><span class="funk-parsed-label" data-i18n="funk-parsed-grund">Grundstellung:</span><span id="funk-parsed-grund-val" class="funk-parsed-val funk-mono"></span></div>
+        <div class="funk-parsed-row"><span class="funk-parsed-label" data-i18n="funk-parsed-indicator">Indikator:</span><span id="funk-parsed-ind-val" class="funk-parsed-val funk-mono"></span></div>
+      </div>
+      <div id="funk-recv-header-error" class="error-msg"></div>
+    </div>
+
+    <!-- Step 2: Recover key -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">2</span><span data-i18n="funk-recv-step2-title">Spruchschlüssel entschlüsseln</span></div>
+      <p class="funk-step-desc" data-i18n="funk-recv-step2-desc">Klicken Sie auf „Schlüssel ermitteln" — die Maschine stellt sich auf die Grundstellung und entschlüsselt den Indikator. Das Ergebnis ist der Spruchschlüssel.</p>
+      <div class="button-row">
+        <button class="btn-primary" id="funk-recover-btn" data-i18n="funk-btn-recover">🔑︎ Schlüssel ermitteln</button>
+      </div>
+      <div class="funk-indicator-row" id="funk-spruchkey-row" style="display:none;">
+        <span class="funk-indicator-label" data-i18n="funk-spruchkey-label">Spruchschlüssel:</span>
+        <span class="funk-indicator-value" id="funk-spruchkey-value"></span>
+      </div>
+      <div id="funk-recover-error" class="error-msg"></div>
+    </div>
+
+    <!-- Step 3: Kenngruppe check + decrypt -->
+    <div class="card funk-step-card">
+      <div class="funk-step-label"><span class="funk-step-num">3</span><span data-i18n="funk-recv-step3-title">Kenngruppe prüfen &amp; entschlüsseln</span></div>
+      <p class="funk-step-desc" data-i18n="funk-recv-step3-desc">Geben Sie die erste 5er-Gruppe der Nachricht ein. Der Simulator zeigt die drei Kennbuchstaben (alphabetisch sortiert) — prüfen Sie diese manuell im Schlüsselblatt. Fügen Sie dann den restlichen Geheimtext ein und entschlüsseln Sie.</p>
+      <div class="form-row">
+        <label class="funk-field-label" data-i18n="funk-recv-kenn-label">Erste 5er-Gruppe</label>
+        <input type="text" id="funk-recv-kenn" class="funk-letter-mono-input" maxlength="5" autocomplete="off" spellcheck="false" placeholder="XYOWN">
+      </div>
+      <div class="funk-indicator-row" id="funk-kenn-check-row" style="display:none;">
+        <span class="funk-indicator-label" data-i18n="funk-kenn-check-label">Kennbuchstaben (sortiert):</span>
+        <span class="funk-indicator-value" id="funk-kenn-check-val"></span>
+        <span class="funk-kenn-check-hint" data-i18n="funk-kenn-check-hint">→ im Schlüsselblatt nachschlagen</span>
+      </div>
+      <div class="form-row" style="margin-top:0.75rem;">
+        <label class="funk-field-label" data-i18n="funk-recv-cipher-label">Geheimtext</label>
+      </div>
+      <textarea id="funk-recv-cipher" class="funk-textarea" rows="4" spellcheck="false" autocomplete="off" data-i18n-placeholder="funk-recv-cipher-placeholder" placeholder="Geheimtext hier eingeben (ohne erste 5er-Gruppe)…"></textarea>
+      <div id="funk-decrypt-error" class="error-msg"></div>
+      <div class="button-row" style="margin-top:0.75rem;">
+        <button class="btn-primary" id="funk-decrypt-btn" data-i18n="funk-btn-decrypt">🔓︎ Entschlüsseln</button>
+      </div>
+      <div id="funk-decrypt-result" style="display:none; margin-top:1rem;">
+        <div class="funk-result-header">
+          <span class="funk-result-title" data-i18n="funk-decrypt-result-title">Klartext</span>
+          <button class="btn-secondary funk-copy-result-btn" id="funk-copy-plain" data-i18n="btn-export">📋︎ Kopieren</button>
+        </div>
+        <pre id="funk-plain-text" class="funk-result-pre"></pre>
+      </div>
+    </div>
+
+  </div><!-- /funk-recv-panel -->
+
+</div><!-- /tab-funkspruch -->
+
 <script src="enigma.js"></script>
 <script src="ui.js"></script>
+<script src="keygen.js"></script>
+<script src="funkspruch.js"></script>
+<script src="theme.js"></script>
 <script src="i18n.js"></script>
+<script>
+  // Keepalive: reset the server idle timer every 30 s while this tab is open
+  (function () {
+    function ping() { fetch('/ping').catch(function(){}); }
+    ping();
+    setInterval(ping, 30000);
+  })();
+</script>
 </body>
 </html>
