@@ -262,6 +262,21 @@ header span {
   margin-bottom: 1rem;
 }
 
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.card-header-row h2 {
+  margin-bottom: 0;
+}
+
+.btn-sm {
+  font-size: 0.72rem;
+  padding: 3px 8px;
+}
+
 /* Form rows */
 .form-row {
   display: flex;
@@ -339,6 +354,8 @@ textarea {
 }
 
 .rotor-slot select { width: 100%; }
+
+.rotor-opt-taken { color: var(--muted); }
 
 .rotor-slot .sub-row {
   display: flex;
@@ -1457,6 +1474,51 @@ button:active {
   font-style: normal;
 }
 
+.ks-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.ks-action-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.ks-action-col h2 {
+  margin-bottom: 0.75rem;
+}
+.ks-action-btn {
+  align-self: flex-start;
+}
+.ks-seed-input {
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+.ks-action-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  align-self: stretch;
+}
+.ks-action-divider::before,
+.ks-action-divider::after {
+  content: '';
+  flex: 1;
+  width: 1px;
+  background: var(--border);
+  margin: 0.4rem 0;
+}
+
 /* On-screen document wrapper */
 .ks-doc {
   background: #f5f0e8;
@@ -1466,8 +1528,10 @@ button:active {
   color: #111;
   font-family: 'SpecialElite', 'Courier New', monospace;
   max-width: 900px;
-  padding: 18px 22px 22px;
+  padding: 10px 14px 14px;
   margin: 0 auto;
+  position: relative;
+  overflow: hidden;
 }
 
 /* Header area */
@@ -1476,9 +1540,18 @@ button:active {
   grid-template-columns: auto 1fr auto;
   align-items: start;
   gap: 0 1rem;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   border-bottom: 2.5px solid #111;
-  padding-bottom: 5px;
+  padding-bottom: 3px;
+}
+
+.ks-stamp-block {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  pointer-events: none;
+  line-height: 0;
+  z-index: 10;
 }
 
 .ks-secret-block {
@@ -1519,7 +1592,7 @@ button:active {
   width: 100%;
   border-collapse: collapse;
   font-family: 'SpecialElite', 'Courier New', monospace;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   margin-top: 4px;
 }
 
@@ -1528,7 +1601,7 @@ button:active {
   padding: 3px 5px;
   text-align: center;
   font-family: 'IMFell', serif;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   font-weight: 400;
   background: #ede8da;
   white-space: nowrap;
@@ -1545,10 +1618,10 @@ button:active {
 .ks-table tr:nth-child(even) td { background: #ece7da; }
 .ks-table tr:nth-child(odd)  td { background: #f5f0e8; }
 
-.ks-table td.ks-day    { font-weight: bold; font-size: 0.78rem; }
-.ks-table td.ks-month  { color: #555; font-size: 0.68rem; }
+.ks-table td.ks-day    { font-weight: bold; font-size: 0.88rem; }
+.ks-table td.ks-month  { color: #555; font-size: 0.78rem; }
 .ks-table td.ks-stecker { letter-spacing: 0.07em; text-align: left; padding-left: 6px; }
-.ks-table td.ks-kenn   { color: #333; font-size: 0.68rem; letter-spacing: 0.03em; }
+.ks-table td.ks-kenn   { color: #333; font-size: 0.78rem; letter-spacing: 0.03em; }
 
 /* colspan header for Steckerverbindungen */
 .ks-th-wide { min-width: 300px; }
@@ -1568,8 +1641,8 @@ button:active {
     background: #fff;
   }
 
-  .ks-table { font-size: 0.65rem; }
-  .ks-table th { font-size: 0.7rem; }
+  .ks-table { font-size: 0.74rem; }
+  .ks-table th { font-size: 0.8rem; }
   .ks-main-title { font-size: 1.2rem; }
 }
 
@@ -1595,6 +1668,71 @@ button:active {
   .plug-row, .lamp-row { gap: 0.3rem; }
   .plugboard-grid      { gap: 0.3rem; }
   .lampboard           { gap: 0.35rem; }
+}
+
+/* ── Funkspruch: text status bar ────────────────────────────────────────── */
+
+.funk-text-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.83rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.funk-text-status--empty {
+  background: color-mix(in srgb, var(--warning, #c8961a) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning, #c8961a) 35%, transparent);
+  color: var(--muted);
+}
+
+.funk-text-status--ready {
+  background: color-mix(in srgb, var(--success, #2a7a3b) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--success, #2a7a3b) 35%, transparent);
+  color: var(--fg);
+}
+
+.funk-text-status-btn {
+  font-size: 0.78rem;
+  padding: 0.2rem 0.6rem;
+}
+
+/* ── Funkspruch: plaintext reference strip in typing card ───────────────── */
+
+.funk-plaintext-strip {
+  font-family: 'SpecialElite', 'Courier New', monospace;
+  font-size: 0.88rem;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 0.75rem;
+  background: #f5f0e8;
+  border: 1px solid #c8b89a;
+  border-radius: 4px;
+  margin-bottom: 0.65rem;
+  word-break: break-all;
+  white-space: normal;
+}
+
+.funk-pt-letter {
+  display: inline-block;
+  transition: background 0.1s, color 0.1s;
+  border-radius: 2px;
+  padding: 0 1px;
+  color: #2a1c0a;
+}
+
+.funk-pt-done {
+  color: #b0a898;
+}
+
+.funk-pt-current {
+  background: var(--accent2);
+  color: #1a1a2e;
+  font-weight: bold;
+  box-shadow: 0 0 0 2px var(--accent2);
 }
 
 /* ── Funkspruch: plain paper (cream / parchment) ────────────────────────── */

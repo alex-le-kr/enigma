@@ -22,16 +22,18 @@
   const indicatorVal  = document.getElementById('funk-indicator-value');
   const kennRow       = document.getElementById('funk-kenn-row');
   const kennVal       = document.getElementById('funk-kenn-value');
-  const charCount     = document.getElementById('funk-charcount');
   const sendError     = document.getElementById('funk-send-error');
   const confirmBtn    = document.getElementById('funk-confirm-btn');
   const resetSendBtn  = document.getElementById('funk-reset-send-btn');
 
-  // Send — plain paper
-  const plainPaperContent = document.getElementById('funk-plain-paper-content');
+  // Send — text status bar
+  const textStatusBar     = document.getElementById('funk-text-status');
+  const textStatusMsg     = document.getElementById('funk-text-status-msg');
   const gotoPrepBtn       = document.getElementById('funk-goto-prep');
+  const plaintextStrip    = document.getElementById('funk-plaintext-strip');
 
   // Send — machine / lamp (independent)
+  const plaintextCard     = document.getElementById('funk-plaintext-card');
   const machineCard       = document.getElementById('funk-machine-card');
   const lampCard          = document.getElementById('funk-lamp-card');
   const funkPositionDisp  = document.getElementById('funk-position-display');
@@ -116,29 +118,66 @@
     });
   }
 
-  // ── Populate plain paper when text is transferred from Textvorbereitung ───
+  // ── Update text status bar ────────────────────────────────────────────────
+  function updateTextStatus() {
+    const text = sendPanel.dataset.plaintext || '';
+    if (text) {
+      const n = text.length;
+      const label = (window._i18n && window._i18n('funk-charcount')) || '{n} Buchstaben';
+      const readyLabel = (window._i18n && window._i18n('funk-text-ready')) || '✓ Text bereit —';
+      textStatusMsg.textContent = readyLabel + ' ' + label.replace('{n}', n);
+      textStatusBar.classList.remove('funk-text-status--empty');
+      textStatusBar.classList.add('funk-text-status--ready');
+      gotoPrepBtn.style.display = 'none';
+    } else {
+      const emptyLabel = (window._i18n && window._i18n('funk-paper-empty')) || 'Noch kein Text übergeben.';
+      textStatusMsg.textContent = emptyLabel;
+      textStatusBar.classList.remove('funk-text-status--ready');
+      textStatusBar.classList.add('funk-text-status--empty');
+      gotoPrepBtn.style.display = '';
+    }
+  }
+
+  // ── Populate plaintext when text is transferred from Textvorbereitung ─────
   function populatePlainPaper(text) {
     if (!text) return;
-    const grouped = text.match(/.{1,5}/g)?.join(' ') ?? '';
-    const n = text.length;
-    const label = (window._i18n && window._i18n('funk-charcount')) || '{n} Buchstaben';
-    charCount.textContent = label.replace('{n}', n);
-
-    plainPaperContent.classList.remove('funk-paper-empty-hint');
-    plainPaperContent.innerHTML = '';
-    const pre = document.createElement('pre');
-    pre.className = 'funk-paper-text';
-    pre.textContent = grouped;
-    plainPaperContent.appendChild(pre);
-
-    // Store raw for use during encryption
     sendPanel.dataset.plaintext = text;
-
+    updateTextStatus();
     // Reset send state if previously locked
     if (sendLocked) resetSendState();
   }
 
+  // ── Build plaintext strip with per-letter spans ───────────────────────────
+  function buildPlaintextStrip(text) {
+    plaintextStrip.innerHTML = '';
+    for (let i = 0; i < text.length; i++) {
+      const span = document.createElement('span');
+      span.className = 'funk-pt-letter';
+      span.dataset.idx = i;
+      span.textContent = text[i];
+      plaintextStrip.appendChild(span);
+      // Insert a thin space after every 5th letter for grouping
+      if ((i + 1) % 5 === 0 && i < text.length - 1) {
+        plaintextStrip.appendChild(document.createTextNode(' '));
+      }
+    }
+    advancePlaintextCursor(0);
+  }
+
+  function advancePlaintextCursor(pos) {
+    plaintextStrip.querySelectorAll('.funk-pt-letter').forEach(el => {
+      const idx = parseInt(el.dataset.idx, 10);
+      el.classList.toggle('funk-pt-done',    idx < pos);
+      el.classList.toggle('funk-pt-current', idx === pos);
+    });
+    // Scroll current letter into view
+    const cur = plaintextStrip.querySelector('.funk-pt-current');
+    if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
   // Called from ui.js when "→ An Funkspruch übergeben" is clicked
+  updateTextStatus(); // set initial empty state
+
   window.funkReceivePlaintext = function(text) {
     // Switch to Funkspruch tab
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -331,9 +370,11 @@
     machineCard.style.display = '';
     lampCard.style.display    = '';
 
-    // Show typing + output cards
-    typingCard.style.display  = '';
-    outputCard.style.display  = '';
+    // Show plaintext reference, typing + output cards
+    buildPlaintextStrip(plaintext);
+    plaintextCard.style.display = '';
+    typingCard.style.display    = '';
+    outputCard.style.display    = '';
 
     // Spruchkopf line (without ciphertext count yet)
     spruchkopfLine.textContent = `${timeVal} – = ${grund.toLowerCase()} ${indicator.toLowerCase()} =`;
@@ -355,13 +396,15 @@
     funkEnigma = null;
     cipherRawOut = '';
     [cardGrund, cardSpruch, cardKenn].forEach(c => c.classList.remove('funk-locked'));
-    machineCard.style.display = 'none';
-    lampCard.style.display    = 'none';
-    typingCard.style.display  = 'none';
-    outputCard.style.display  = 'none';
-    confirmBtn.style.display  = '';
-    resetSendBtn.style.display = 'none';
-    sendError.textContent = '';
+    plaintextCard.style.display = 'none';
+    machineCard.style.display   = 'none';
+    lampCard.style.display      = 'none';
+    typingCard.style.display    = 'none';
+    outputCard.style.display    = 'none';
+    confirmBtn.style.display    = '';
+    resetSendBtn.style.display  = 'none';
+    sendError.textContent       = '';
+    plaintextStrip.innerHTML    = '';
     clearFunkLamps();
   }
 
@@ -436,6 +479,9 @@
 
       // Update position display
       updateFunkPositionDisplay();
+
+      // Advance plaintext cursor
+      advancePlaintextCursor(cipherRawOut.length);
 
       // Update cipher paper
       updateCipherPaper();

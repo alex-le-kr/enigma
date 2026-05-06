@@ -1,20 +1,110 @@
 [
-  { "code": "DE",    "name": "Deutsch" },
-  { "code": "EN",    "name": "English" },
-  { "code": "ZH",    "name": "中文（简体）" },
-  { "code": "RU",    "name": "Русский" },
-  { "code": "ES",    "name": "Español" },
-  { "code": "FR",    "name": "Français" },
-  { "code": "JA",    "name": "日本語" },
-  { "code": "PT-BR", "name": "Português (Brasil)" },
-  { "code": "PT-PT", "name": "Português (Portugal)" },
-  { "code": "TR",    "name": "Türkçe" },
-  { "code": "FA",    "name": "فارسی" },
-  { "code": "SV",    "name": "Svenska" },
-  { "code": "DA",    "name": "Dansk" },
-  { "code": "NL",    "name": "Nederlands" },
-  { "code": "NO",    "name": "Norsk" },
-  { "code": "FI",    "name": "Suomi" },
-  { "code": "VI",    "name": "Tiếng Việt" },
-  { "code": "PL",    "name": "Polski" }
+  {
+    "code": "AR",
+    "name": "العربية"
+  },
+  {
+    "code": "BN",
+    "name": "বাংলা"
+  },
+  {
+    "code": "CS",
+    "name": "Čeština"
+  },
+  {
+    "code": "DA",
+    "name": "Dansk"
+  },
+  {
+    "code": "DE",
+    "name": "Deutsch"
+  },
+  {
+    "code": "EN",
+    "name": "English"
+  },
+  {
+    "code": "ES",
+    "name": "Español"
+  },
+  {
+    "code": "FA",
+    "name": "فارسی"
+  },
+  {
+    "code": "FI",
+    "name": "Suomi"
+  },
+  {
+    "code": "FR",
+    "name": "Français"
+  },
+  {
+    "code": "HE",
+    "name": "עברית"
+  },
+  {
+    "code": "HI",
+    "name": "हिन्दी"
+  },
+  {
+    "code": "HU",
+    "name": "Magyar"
+  },
+  {
+    "code": "IT",
+    "name": "Italiano"
+  },
+  {
+    "code": "JA",
+    "name": "日本語"
+  },
+  {
+    "code": "NL",
+    "name": "Nederlands"
+  },
+  {
+    "code": "NO",
+    "name": "Norsk"
+  },
+  {
+    "code": "PL",
+    "name": "Polski"
+  },
+  {
+    "code": "PT-BR",
+    "name": "Português (Brasil)"
+  },
+  {
+    "code": "PT-PT",
+    "name": "Português (Portugal)"
+  },
+  {
+    "code": "RU",
+    "name": "Русский"
+  },
+  {
+    "code": "SV",
+    "name": "Svenska"
+  },
+  {
+    "code": "TLH",
+    "name": "tlhIngan Hol"
+  },
+  {
+    "code": "TR",
+    "name": "Türkçe"
+  },
+  {
+    "code": "UR",
+    "name": "اردو"
+  },
+  {
+    "code": "VI",
+    "name": "Tiếng Việt"
+  },
+  {
+    "code": "ZH",
+    "name": "中文（简体）"
+  }
 ]

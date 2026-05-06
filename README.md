@@ -1,55 +1,73 @@
 # Enigma Simulator
 
-A historically accurate, browser-based simulator of the German Enigma cipher machine — no server required, runs entirely from `index.html`.
+A historically accurate, browser-based simulator of the German Enigma cipher machine.
 
 ## Features
 
 - **Enigma I** (Wehrmacht / Luftwaffe) — 3 rotors (I–V), reflectors A/B/C
-- **Enigma M4** (Kriegsmarine) — 4 rotors with Beta/Gamma extra wheel, thin reflectors B/C
+- **Enigma M4** (Kriegsmarine) — 4 rotors with Beta/Gamma extra wheel, thin reflectors B-thin/C-thin
 - Historically accurate **double-stepping anomaly**
-- **Plugboard** (Steckerbrett) with up to 13 letter pairs
+- **Plugboard** (Steckerbrett) — click-to-pair grid with up to 13 letter pairs, colour-coded chips, reset button
 - **Lampboard** with historical QWERTZUIO key layout
 - **5-letter group** formatting (historical radio operator standard)
-- **Key sheet export/import** — share settings between two participants via copy/paste
-- **11 languages**: DE, EN, ES, FR, JA, PT-BR, PT-PT, RU, TR, FA (RTL), ZH
-- Runs on `file://` — no web server needed
+- **Schlüsselblatt** (key sheet) — generates a full month of daily settings; 7-word seed for deterministic restore; model/reflector encoded in seed so restore needs no extra input
+- **Funkspruch** — guided send/receive workflow with Spruchschlüssel, Kenngruppe verification, and per-letter plaintext reference
+- **27 languages**: AR, BN, CS, DA, DE, EN, ES, FA (RTL), FI, FR, HE (RTL), HI, HU, IT, JA, NL, NO, PL, PT-BR, PT-PT, RU, SV, TLH, TR, UR (RTL), VI, ZH
+- Rotor swap: selecting an already-placed rotor swaps positions rather than blocking
 
-## Usage
+## Running locally
 
-Open `index.html` in any modern browser. No build step, no dependencies.
+The app uses `fetch()` for language files and the seed wordlist — it must be served over HTTP, not opened as `file://`.
 
-To exchange a message between two people:
+```bash
+# Any static file server works, e.g.:
+npx serve .
+# or
+python -m http.server 3000
+```
 
-1. Both agree on settings (rotors, ring settings, start positions, plugboard).
-2. One person configures the machine, clicks **Apply Settings**, then **Export & Copy**.
-3. The other person pastes the key text and clicks **Import & Apply**.
-4. Both switch to the **Encode** tab. Type plaintext → read ciphertext. Send ciphertext → recipient types it in → reads plaintext back.
+Then open `http://localhost:3000`.
+
+## Basic workflow
+
+1. Go to **Einstellungen** — configure rotors, rings, start positions, plugboard, then click **Einstellungen übernehmen**.
+2. Go to **Textvorbereitung** — type your plaintext, apply formatting, confirm the text.
+3. Go to **Funkspruch → Senden** — follow the wizard to encrypt letter by letter and produce a correctly formatted radio message.
+4. The recipient goes to **Funkspruch → Empfangen** — enters the message header and ciphertext to verify and decrypt.
+
+## Schlüsselblatt
+
+The key sheet generates a full month of daily settings (rotors, rings, plugboard, Kenngruppen) from a **7-word seed phrase**. The seed encodes the machine model, reflector, and extra wheel — so restoring a sheet requires only the 7 words, no other configuration.
+
+Workflow:
+1. **Kopfzeile** — fill in unit name, direction, sheet number, copy number.
+2. **Schlüsselblatt wiederherstellen** (collapsed by default) — paste a 7-word seed to recreate an existing sheet.
+3. **Maschineneinstellungen** — choose model, reflector, month/year, language, then click **Schlüsselblatt erzeugen** to generate a new sheet.
 
 ## Adding a language
 
 1. Copy `languages/EN.json` to `languages/XX.json` and translate all string values.
-2. Run the following to generate the browser-loadable JS file:
+2. For RTL languages add `"dir": "rtl"` to the JSON.
+3. Add an entry to `languages/manifest.json` (keep the array sorted by `code`):
+   ```json
+   { "code": "XX", "name": "Language Name" }
    ```
-   node -e "const fs=require('fs'),d=JSON.parse(fs.readFileSync('languages/XX.json','utf8'));fs.writeFileSync('languages/XX.js','window.ENIGMA_LANG_XX='+JSON.stringify(d,null,2)+';');"
-   ```
-3. Add one line to `languages/manifest.js`:
-   ```js
-   { code: 'XX', name: 'Language Name' },
-   ```
-   For RTL languages add `"dir": "rtl"` to the JSON file.
 
 ## File structure
 
 ```
-index.html          Main shell — tabs, cards, lampboard
+index.html          Main shell — tabs, cards, data-i18n attributes
 enigma.js           Pure simulation core (Enigma class, rotors, reflectors)
-ui.js               DOM logic — rotor slots, settings, encode area
-i18n.js             Language engine — script-tag loader, dropdown, RTL
+ui.js               DOM logic — rotor slots, settings, plugboard, encode area
+keygen.js           Schlüsselblatt generation, 7-word seed encoding/restore
+funkspruch.js       Funkspruch send/receive workflow
+i18n.js             Language engine — fetch-based loader, dropdown, RTL toggle
+theme.js            Theme switcher
 styles.css          Dark theme styles
+wordlist_seed.csv   1024-word German wordlist for seed phrases
 languages/
-  manifest.js       Lists available languages (file:// compatible)
-  XX.json           Translation source (human-editable)
-  XX.js             Browser-loadable version (generated from JSON)
+  manifest.json     Lists available languages (sorted by code)
+  XX.json           Translation source files (human-editable, loaded at runtime)
 ```
 
 ## Historical notes
@@ -59,4 +77,4 @@ The Enigma was used by Nazi Germany during World War II. Its cryptanalysis by Po
 The simulator implements all historically documented quirks:
 - **Double-stepping anomaly**: the middle rotor steps twice when it is at its own notch
 - **Ring settings**: offset between outer alphabet ring and inner wiring
-- **Symmetry**: the same machine settings encrypt and decrypt — no separate mode needed
+- **Symmetry**: the same settings encrypt and decrypt — no separate mode needed

@@ -164,7 +164,7 @@
     "funk-mode-send": "📤 Send",
     "funk-mode-recv": "📥 Receive",
     "funk-step1-title": "Message Text",
-    "funk-step1-desc": "Enter the prepared plaintext (A–Z only). You can transfer text from the preparation panel or type directly here.",
+    "funk-step1-desc": "Overfør den forberedte klarteksten fra fanen “Tekstforberedelse”.",
     "funk-plaintext-placeholder": "Enter prepared plaintext here…",
     "funk-charcount": "{n} letters",
     "funk-step2-title": "Grundstellung",
@@ -195,7 +195,7 @@
     "funk-recv-kenn-label": "First 5-letter group",
     "funk-kenn-check-label": "Kenn letters (sorted):",
     "funk-kenn-check-hint": "→ look up on key sheet",
-    "funk-recv-cipher-label": "Ciphertext",
+    "funk-recv-cipher-label": "Chiffertekst (uten første 5-bokstavsgruppe)",
     "funk-recv-cipher-placeholder": "Enter ciphertext here (without the first 5-letter group)…",
     "funk-btn-decrypt": "🔓 Decrypt",
     "funk-decrypt-result-title": "Plaintext",
@@ -219,6 +219,14 @@
     "funk-step6-desc": "Buchstabe für Buchstabe eingeben. Jeder Tastendruck dreht die Maschine, leuchtet eine Lampe auf und fügt einen Buchstaben zum Geheimtext hinzu.",
     "funk-typing-prompt": "Buchstabe tippen (A–Z) …",
     "funk-step7-title": "Geheimtext",
-    "funk-btn-copy-msg": "📋︎ Nachricht kopieren"
+    "funk-btn-copy-msg": "📋︎ Nachricht kopieren",
+    "card-keygen-restore": "Gjenopprett nøkkelark",
+    "label-ks-seed": "7-ords kode",
+    "btn-keygen-restore": "↩ Gjenopprett",
+    "funk-text-ready": "✓ Tekst klar —",
+    "btn-plug-reset": "✕ Nullstill koblingstavle",
+    "label-or": "eller",
+    "btn-expand": "▼ Utvid",
+    "btn-collapse": "▲ Skjul"
   }
 }

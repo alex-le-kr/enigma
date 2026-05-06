@@ -37,7 +37,7 @@ function syncRotorOptions() {
   const chosen = new Set(selects.map(s => s.value));
   selects.forEach(sel => {
     [...sel.options].forEach(opt => {
-      opt.disabled = chosen.has(opt.value) && opt.value !== sel.value;
+      opt.classList.toggle('rotor-opt-taken', chosen.has(opt.value) && opt.value !== sel.value);
     });
   });
 }
@@ -63,7 +63,23 @@ function buildRotorSlot(index, isExtra, defaultName) {
     if (n === defaultName) opt.selected = true;
     nameSelect.appendChild(opt);
   });
-  nameSelect.addEventListener('change', syncRotorOptions);
+  nameSelect.dataset.prev = defaultName;
+  nameSelect.addEventListener('focus', () => {
+    nameSelect.dataset.prev = nameSelect.value;
+  });
+  nameSelect.addEventListener('change', () => {
+    if (!isExtra) {
+      const newVal  = nameSelect.value;
+      const prevVal = nameSelect.dataset.prev;
+      // If the chosen rotor is already in another standard slot, swap
+      const other = [...rotorSlotsContainer.querySelectorAll('[data-role="rotor-name"]')]
+        .find(s => s !== nameSelect && ROTOR_NAMES_STANDARD.includes(s.value) && s.value === newVal);
+      if (other) other.value = prevVal;
+    }
+    nameSelect.dataset.prev = nameSelect.value;
+    syncRotorOptions();
+    markSettingsDirty();
+  });
   slot.appendChild(nameSelect);
 
   if (!isExtra) {
@@ -123,7 +139,9 @@ function rebuildRotorSlots(model) {
     const opt = document.createElement('option');
     opt.value = r;
     opt.textContent = REFLECTOR_LABELS[r] || r;
-    if (i === 1) opt.selected = true;
+    // Enigma I: default UKW-B (index 1); M4: default Bruno dünn / B-thin (index 0)
+    const defaultIdx = isM4 ? 0 : 1;
+    if (i === defaultIdx) opt.selected = true;
     reflectorSelect.appendChild(opt);
   });
 }
@@ -136,7 +154,10 @@ modelSelect.addEventListener('change', () => {
 rebuildRotorSlots('Enigma I');
 
 // ── Plugboard grid ─────────────────────────────────────────────────────────
-const plugError = document.getElementById('plug-error');
+const plugError    = document.getElementById('plug-error');
+const plugResetBtn = document.getElementById('plug-reset-btn');
+plugResetBtn.style.visibility = 'hidden';
+plugResetBtn.addEventListener('click', () => { setPlugboardFromString(''); markSettingsDirty(); });
 const plugPairs = [];
 let   plugSelected = null;
 
@@ -199,6 +220,8 @@ function plugRenderAll() {
   // Pair counter
   const counter = document.getElementById('plug-counter');
   if (counter) counter.textContent = `${plugPairs.length} / 13`;
+
+  plugResetBtn.style.visibility = plugPairs.length > 0 ? 'visible' : 'hidden';
 
   plugError.textContent = '';
   refreshCodebook();

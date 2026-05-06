@@ -108,7 +108,10 @@
   </div>
 
   <div class="card">
-    <h2 data-i18n="card-plugboard">Steckerbrett</h2>
+    <div class="card-header-row">
+      <h2 data-i18n="card-plugboard">Steckerbrett</h2>
+      <button class="btn-secondary btn-sm" id="plug-reset-btn" data-i18n="btn-plug-reset">✕ Steckerbrett zurücksetzen</button>
+    </div>
     <button class="edu-toggle edu-toggle-inline" data-i18n="help-btn" data-target="help-plugboard">▼ Hilfe</button>
     <div class="edu-content" id="help-plugboard">
       <p data-i18n-html="help-plugboard-p">Das Steckerbrett vertauscht bis zu 13 Buchstabenpaare vor und nach der Walzenpassage. Zum Beispiel tauscht das Paar <code>AB</code> alle A mit B und alle B mit A aus — und zwar zusätzlich zur Walzenverschlüsselung.</p>
@@ -178,7 +181,7 @@
       </div>
       <div class="button-row" style="margin-top:0.5rem;">
         <button class="btn-secondary" id="prep-preview" data-i18n="btn-prep-preview">👁 Vorschau</button>
-        <button class="btn-green" id="prep-send" data-i18n="btn-prep-send">→ An Verschlüsselung übergeben</button>
+        <button class="btn-green" id="prep-send" data-i18n="btn-prep-send" style="display:none;">→ An Verschlüsselung übergeben</button>
         <button class="btn-green" id="prep-send-funk" data-i18n="btn-prep-send-funk">📡︎ → An Funkspruch übergeben</button>
       </div>
       <pre id="prep-preview-out" class="prep-preview-out" style="display:none;"></pre>
@@ -349,6 +352,22 @@
     </div>
   </div>
 
+  <!-- Restore card (collapsible, collapsed by default) -->
+  <div class="card">
+    <div class="card-header-row">
+      <h2 data-i18n="card-keygen-restore">Schlüsselblatt wiederherstellen</h2>
+      <button class="btn-secondary btn-sm" id="ks-restore-toggle" data-i18n="btn-expand">▼ Ausklappen</button>
+    </div>
+    <div id="ks-restore-body" style="display:none; margin-top:0.75rem;">
+      <input type="text" id="ks-seed-input" class="ks-seed-input" style="font-family:monospace; width:100%; box-sizing:border-box;"
+             placeholder="Wort1 Wort2 Wort3 Wort4 Wort5 Wort6 Wort7" spellcheck="false" autocomplete="off">
+      <div style="margin-top:0.5rem;">
+        <button class="btn-secondary" id="ks-restore-btn" data-i18n="btn-keygen-restore">↩ Wiederherstellen</button>
+      </div>
+      <div id="ks-seed-error" class="error-msg" style="margin-top:0.4rem;"></div>
+    </div>
+  </div>
+
   <div class="card">
     <h2 data-i18n="card-keygen-machine">Maschineneinstellungen</h2>
     <div class="form-row">
@@ -442,17 +461,10 @@
   <!-- ── SEND PANEL ── -->
   <div id="funk-send-panel">
 
-    <!-- Step 1: Plain text paper -->
-    <div class="card funk-step-card">
-      <div class="funk-step-label"><span class="funk-step-num">1</span><span data-i18n="funk-step1-title">Nachrichtentext</span></div>
-      <p class="funk-step-desc" data-i18n="funk-step1-desc">Vorbereiteten Text aus dem Tab „Textvorbereitung" übernehmen.</p>
-      <div id="funk-plain-paper" class="funk-paper funk-paper-plain">
-        <div id="funk-plain-paper-content" class="funk-paper-empty-hint">
-          <span data-i18n="funk-paper-empty">Noch kein Text übergeben — bitte zum Tab „Textvorbereitung" wechseln.</span>
-          <button class="btn-secondary" id="funk-goto-prep" style="font-size:0.8rem; padding:0.3rem 0.75rem;" data-i18n="funk-goto-prep">← Zur Textvorbereitung</button>
-        </div>
-      </div>
-      <div class="funk-field-hint" id="funk-charcount"></div>
+    <!-- Text status bar (replaces step 1 paper) -->
+    <div id="funk-text-status" class="funk-text-status funk-text-status--empty">
+      <span id="funk-text-status-msg" data-i18n="funk-paper-empty">Noch kein Text übergeben — bitte zum Tab „Textvorbereitung" wechseln.</span>
+      <button class="btn-secondary funk-text-status-btn" id="funk-goto-prep" data-i18n="funk-goto-prep">← Zur Textvorbereitung</button>
     </div>
 
     <!-- Step 2: Grundstellung -->
@@ -514,6 +526,12 @@
       </div>
     </div>
 
+    <!-- Plaintext reference card (hidden until confirmed) -->
+    <div class="card funk-step-card" id="funk-plaintext-card" style="display:none;">
+      <div class="funk-step-label"><span data-i18n="funk-step1-title">Nachrichtentext</span></div>
+      <div id="funk-plaintext-strip" class="funk-plaintext-strip"></div>
+    </div>
+
     <!-- Step 6: Independent machine state (hidden until confirmed) -->
     <div class="card funk-step-card" id="funk-machine-card" style="display:none;">
       <h2>
@@ -570,7 +588,7 @@
     <!-- Step 1: Spruchkopf -->
     <div class="card funk-step-card">
       <div class="funk-step-label"><span class="funk-step-num">1</span><span data-i18n="funk-recv-step1-title">Spruchkopf eingeben</span></div>
-      <p class="funk-step-desc" data-i18n="funk-recv-step1-desc">Geben Sie den empfangenen Spruchkopf ein — Format: <code>HHMM LÄNGE = GRS IND =</code>, z.B. <code>2220 167 = qwe ewg =</code></p>
+      <p class="funk-step-desc" data-i18n-html="funk-recv-step1-desc">Geben Sie den empfangenen Spruchkopf ein — Format: <code>HHMM LÄNGE = GRS IND =</code>, z.B. <code>2220 167 = qwe ewg =</code></p>
       <input type="text" id="funk-recv-header" class="funk-recv-header-input" autocomplete="off" spellcheck="false" placeholder="2220 167 = qwe ewg =">
       <div id="funk-recv-parsed" class="funk-recv-parsed" style="display:none;">
         <div class="funk-parsed-row"><span class="funk-parsed-label" data-i18n="funk-parsed-time">Uhrzeit:</span><span id="funk-parsed-time-val" class="funk-parsed-val"></span></div>
